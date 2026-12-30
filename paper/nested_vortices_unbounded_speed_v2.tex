@@ -1,0 +1,1339 @@
+
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,enumitem}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\emergencystretch=1.5em
+\raggedbottom
+\hypersetup{
+  pdftitle={Unforced 2D Flows Can Start Bounded and Speed Up Without Limit: Navier--Stokes over Time, Euler Instantly},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\theoremstyle{definition}
+\newtheorem{question}[theorem]{Open Question}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\makeatletter\renewcommand{\paragraph}{\@startsection{paragraph}{4}{0pt}{0.6\baselineskip}{-0.6em}{\normalfont\itshape}}\makeatother
+
+\title[Unbounded speed in planar incompressible flows]{Unforced 2D Flows Can Start Bounded and Speed Up Without Limit: Navier--Stokes over Time, Euler Instantly}
+\author{Dave Goel}
+\subjclass[2020]{Primary 35Q31; Secondary 35Q30, 35R25, 76B47}
+\keywords{Euler equations, Navier--Stokes equations, planar flows, growth of the velocity, ill-posedness, generic initial data, nested vortices, lacunary series}
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\curl}{\operatorname{curl}}
+\newcommand{\dv}{\operatorname{div}}
+\newcommand{\norm}[1]{\|#1\|}
+\setlist[enumerate,1]{label=(\arabic*)}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25770134}{December 29, 2026, 22:35 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/PLFNB.BPMGS}{mathpreprints.org/PLFNB.BPMGS}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+We show that a planar flow whose initial velocity and vorticity are bounded, left to itself, can speed up without limit. The best known upper bound for the
+speed is linear in time, and for the Navier--Stokes equations we know of no earlier example of unbounded growth. For any viscosity, and also for the Euler equations, we construct
+initial velocities of infinite energy, bounded together with all their derivatives, for which the maximal speed is at least $c\log(2+t)$ at every time $t\ge0$, with some $c>0$. For each fixed positive viscosity the
+speed is also unbounded in time for generic continuous initial velocities that vanish at infinity. If the initial vorticity is unbounded, the speed of an Euler flow can become infinite
+at once, even with finite energy. For generic continuous initial velocities of finite energy that vanish at infinity, there is exactly one weak solution whose energy never exceeds
+its initial value, and at every positive time its velocity is unbounded in every disc. Our explicit examples are built from nested vortices, each in the rigidly
+rotating core of the next larger one. Their velocities nearly cancel at the start and add up later.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/PLFNB.BPMGS}{mathpreprints.org/PLFNB.BPMGS} and \href{https://github.com/david44hello/paper_nested_vortices_unbounded_speed/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-29, 22:35 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25770134}{doi:10.5281/zenodo.25770134} (latest \href{https://doi.org/10.5281/zenodo.25770133}{25770133}) \textperiodcentered{} \href{https://github.com/david44hello/paper_nested_vortices_unbounded_speed/tree/v1}{GitHub v1}
+\item \textbf{2026-12-30, 12:05 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25790352}{doi:10.5281/zenodo.25790352} \textperiodcentered{} \href{https://github.com/david44hello/paper_nested_vortices_unbounded_speed/tree/v2}{GitHub v2}
+\end{itemize}}
+\footnotetext[2]{\raggedright \mathchardef\UrlBigBreakPenalty=10000 \renewcommand{\UrlFont}{\ttfamily\scriptsize}Lean source link (when available): \url{https://github.com/david44hello/paper_nested_vortices_unbounded_speed/tree/main/lean}}
+\setcounter{footnote}{2}
+
+
+
+\section{Introduction}
+
+We consider the unforced incompressible flow equations in the plane,
+\begin{equation}\label{ns}
+ u_t+(u\cdot\nabla)u=\nu\Delta u-\nabla p,\qquad \dv u=0,\qquad
+ x\in\R^2,\ t>0,
+\end{equation}
+with $\nu>0$ (Navier--Stokes) or $\nu=0$ (Euler), and ask how large the speed can become. Let
+$\omega=\partial_1u_2-\partial_2u_1$ be the vorticity, and let $u_0$ and $\omega_0$ be the initial
+velocity and vorticity. For smooth solutions with finite energy, neither the energy nor the maximum of
+$|\omega|$ increases, and these two quantities control the speed,
+since $\norm{u}_\infty\le C\norm{u}_2^{1/2}\norm{\omega}_\infty^{1/2}$. So a smooth planar flow with finite
+energy and bounded vorticity has bounded speed for all time.
+
+This bound is of little use for a large body of fluid such as an ocean, whose large-scale motions are two-dimensional to first approximation \cite{BE}. The
+total energy of an ocean is enormous, but nobody expects a large part of it to gather around a single ship. One would like to bound the energy near
+the ship in terms of the initial energy density alone, whatever the size of the ocean. Gallay \cite[pp.~2--3]{Ga} describes the problem with the same
+picture and models it by a flow in the whole plane whose velocity is assumed only to be bounded. The energy is then infinite, and it is no longer clear
+that the speed stays bounded.
+
+\suppressfloats[t]
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\textwidth]{fig_speed_in_time.pdf}
+\caption{How fast can a planar Navier--Stokes flow become when its initial velocity and vorticity are bounded? From top to bottom, the panels show the upper bounds of \cite{GMS} and \cite{ST}, the linear
+upper bound of \cite{Ga}, and the logarithmic lower bound of Theorem~\ref{main}. Dashed curves repeat earlier bounds. No flow reaches the upper (red) region, and a steady flow keeps its initial speed. In~(c) the flow of
+Theorem~\ref{main} stays above the lower (green) curve at all times. Whether the speed can grow faster than a multiple of $\log t$ is open (grey). The constants are chosen for the drawing.}
+\label{fig:speed}
+\end{figure}
+
+\begin{figure}[!p]
+\centering
+\includegraphics[width=\textwidth]{fig_discs.pdf}
+\caption{Is the mean energy on discs of radius $R$ at time $T$ at most a constant times $\norm{u_0}_\infty^2$, as in \eqref{ul}?
+Both axes are logarithmic, and the picture is drawn for the Euler equations and for initial velocities and vorticities of size one. The bound holds above the
+upper line \cite[Proposition 3.8]{Ga}, and on all discs if $T$ is at most of order one, by \eqref{upper}. For every fixed constant $K$ it fails for suitable flows below the lower line, if $c=c(K)$ is small and $T$ is large.}
+\label{fig:discs}
+
+\bigskip
+\includegraphics[width=\textwidth]{fig_loss_at_once.pdf}
+\caption{Which regularity does the velocity of a planar Euler flow keep? Order $k+\alpha$ means that the derivatives of order $k$ are H\"older continuous with
+exponent~$\alpha$, and order $k$ means that these derivatives are continuous. In the green ranges the regularity is kept for all time \cite{H,W}. In the red ones there are initial
+velocities for which it is lost at once \cite{BL,EM,GXZ2}. Theorems~\ref{cont} to~\ref{place} settle the order zero: a continuous velocity can become unbounded at once.}
+\label{fig:loss}
+\end{figure}
+
+We show what can happen when we drop either the finite energy or the bound on the vorticity. Without finite energy, the maximal speed can grow
+without bound as $t\to\infty$, with or without viscosity (Theorem~\ref{main}, Figure~\ref{fig:speed}). At a large time $T$ a disc
+whose radius is a small multiple of $T$ can then contain far more energy than the maximal initial speed allows at the start (Theorem~\ref{ulthm},
+Figure~\ref{fig:discs}). If instead the energy is finite but the vorticity is unbounded, then a solution of the Euler equations with continuous initial velocity can become
+unbounded at once (Theorem~\ref{cont}, Figure~\ref{fig:loss}). For generic continuous initial velocities it is unbounded at every positive time (Theorem~\ref{typical}), and even in every disc (Theorem~\ref{place}).
+
+All these results except the last rest on one exact construction. A vortex whose core rotates rigidly can carry a smaller vortex inside this core, and neither of them deforms the other.
+The smaller vortex can in turn carry a still smaller one, and so on. At a point that lies in all the cores, each vortex contributes a velocity of bounded size, and each of these
+velocities turns at its own rate. We arrange the vortices so that these velocities nearly cancel at the start. If the sizes of the vortices are $9,9^2,9^3,\dots$, then about $\log t$ of the
+velocities have turned noticeably by time $t$, and there are times at which all of these point in the same direction (Figure~\ref{fig:vortices}).
+For Theorem~\ref{place} we instead place single tiny vortices in a given flow. They stay only nearly circular.
+
+\subsection{Growth of the speed for all time}\label{ssgrowth}
+In this subsection we consider velocities that are bounded but need not decay at infinity. The precise notion of a solution is given after
+Corollary~\ref{inflation}. For $\nu>0$ Giga, Matsui and Sawada \cite{GMS} proved that the solutions exist for all time, with a bound for the speed that grows doubly
+exponentially, and Sawada and Taniuchi \cite{ST} found an exponential bound. If $\omega_0$ is also bounded, then much more is true, namely
+\begin{equation}\label{upper}
+ \norm{u(t)}_\infty\le C\norm{u_0}_\infty(1+\norm{\omega_0}_\infty t)
+\end{equation}
+with a universal constant $C$. For $\nu>0$ this bound is due to Gallay \cite[Theorem 1.2]{Ga}. He uses the method of Zelik \cite{Z}, who had proved a polynomial bound, also for flows with an external force.
+Gallay remarks that \eqref{upper} extends to $\nu=0$ \cite[p.~6]{Ga}. In the other direction he writes
+\cite[p.~7]{Ga}: ``to the author's knowledge there is no example of a solution to the
+Navier--Stokes equations (1.1) for which the $L^\infty$ norm of the velocity field
+grows unboundedly in time.'' Cobb and Koch \cite[p.~6]{CK} write that it is still open, for both equations, whether the linear bound is optimal.
+We do not settle this, but we give an example of unbounded growth.
+
+\begin{theorem}\label{main}
+Let $\nu\ge0$. There are $c>0$ and a divergence free field $u_0$ on $\R^2$,
+bounded together with all its derivatives, such that the solution of \eqref{ns}
+satisfies $\norm{u(t)}_\infty\ge c\log(2+t)$ for all $t\ge0$.
+\end{theorem}
+
+For generic continuous initial velocities that vanish at infinity the speed of the Navier--Stokes flow is unbounded in time as well,
+although it comes arbitrarily close to zero again and again (Proposition~\ref{typicalgrowth}). We discuss the possible rates between $\log t$ and the linear bound \eqref{upper} in Section~\ref{sec:discussion}. The speed of a Navier--Stokes flow that is periodic in one direction cannot grow without bound. If the velocity and the pressure have such a period, then the speed stays bounded for all time, as Gallay and Slijep\v{c}evi\'c
+\cite[Theorem 1.2]{GS} proved. Their bound depends on the period, and Theorem~\ref{main} and Lemma~\ref{local} show that it must tend to infinity with the period.
+
+\begin{corollary}\label{inflation}
+For every $\eps>0$ there is a divergence free $u_0\in C_c^\infty(\R^2)$ with
+$\norm{u_0}_\infty\le\eps$ whose Euler solution satisfies
+$\norm{u(t)}_\infty\ge\eps^{-1}$ for some $t\in(0,\eps)$.
+\end{corollary}
+
+\paragraph{Solutions.} The pressure is always the canonical one,
+$p=\sum R_iR_j(u_iu_j)$, where the $R_i$ are the Riesz transforms. It lies in BMO and is
+determined up to a function of time. This excludes flows driven by a uniform pressure gradient, such as $u=c(t)$ with $p=-c'(t)\cdot x$,
+whose speed can grow for a trivial reason. For $\nu>0$ the initial velocity is divergence-free,
+bounded and uniformly continuous, and $u$ is the unique global mild solution, which is
+continuous in time with values in the space of such fields
+\cite{GMS}, \cite[Theorem 1.1]{Ga}. For $\nu=0$ we consider solutions in the sense of
+distributions whose velocity and vorticity are bounded on bounded time intervals and which
+attain the initial velocity in $L^1_{\rm loc}$. Global existence in this
+class goes back to Serfati \cite{S}, and a complete proof, together with uniqueness, was given by Ambrose, Kelliher, Lopes Filho and Nussenzveig Lopes \cite[Theorem 2.5]{AKLN}. They single out
+the solution by an integral identity instead of the pressure. For the explicit solutions below, uniqueness follows from Lemma~\ref{unique}.
+
+\paragraph{Consequences.} By Theorem~\ref{main}, neither equation admits a bound for $\norm{u(t)}_\infty$ that is valid for all time and depends on
+$\norm{u_0}_\infty$ alone. The Euler solutions $u^J$ in
+\eqref{uJ} below have compact support, so they also exist on periodic boxes. Consider on such a box all data for which $\norm{u_0}_\infty$ and
+$\norm{\omega_0}_\infty$ lie below fixed constants. A bound for the speed of their solutions that holds for all time must grow at least like the logarithm
+of the period.
+
+By Corollary~\ref{inflation} the Euler equations in the plane are strongly ill-posed, in the sense of Elgindi and Masmoudi \cite[Definition 1.1]{EM}, in
+the space of divergence-free velocities in $C_0(\R^2)$. Here $C_0(\R^2)$ denotes the continuous fields that vanish at
+infinity, and the smaller space, in which solutions exist and are unique, consists of the divergence-free fields in $H^3(\R^2)$. Such results are already known
+for derivatives of the velocity (Section~\ref{ssloss}).
+
+\paragraph{Energy in discs.} The bound \eqref{upper} rests on an estimate for the mean
+energy on large discs,
+\begin{equation}\label{ul}
+ \sup_x\frac1{\pi R^2}\int_{B(x,R)}|u(y,T)|^2\,dy\le K\norm{u_0}_\infty^2 ,
+\end{equation}
+with a universal constant $K$. Here and below $B(x,R)$ is the closed disc with centre $x$ and radius $R$. Energy enters a disc only through its boundary, whose length grows more slowly than its
+area; the question is therefore how large the disc has to be for a given time $T$.
+Put $U=\norm{u_0}_\infty$ and $W=\norm{\omega_0}_\infty>0$. For
+$\nu>0$ Gallay proves that \eqref{ul} holds for all times up to $T$ if
+$R\ge C\max\{U/W,(\nu T)^{1/2},UWT^2\}$ \cite[(1.15) and Proposition 3.8]{Ga}. The constants do not depend on $\nu$, and so this remains true for $\nu=0$. He notes
+that the growth of $R$ like $T^2$ may not be optimal \cite[p.~6]{Ga}, and he describes as the original question whether the energy in a fixed region can be bounded
+in terms of the initial energy density alone \cite[p.~7]{Ga}.
+
+\begin{theorem}\label{ulthm}
+For every $K\ge1$ there is $c>0$ such that for every $\nu\ge0$ there is $T_0(K,\nu)$ with
+the following property. For every $T\ge T_0(K,\nu)$ there is a divergence free
+$u_0\in C_c^\infty(\R^2)$ with $\frac38\le\norm{u_0}_\infty\le1$, and with derivatives
+bounded independently of $T$, such that the solution $u$ of \eqref{ns} with viscosity $\nu$ and initial velocity $u_0$ violates
+\eqref{ul} for every $0<R\le cT$. For $\nu=0$ one
+can choose $u_0$ with $\norm{\omega_0}_\infty\ge\frac1{200}$ in addition.
+\end{theorem}
+
+Thus \eqref{ul} can hold for all data only if $R$ grows at least linearly in $T$. At the start the energy in a disc of radius $R$ is at most
+$\frac12\pi R^2\norm{u_0}_\infty^2$. If $R\le cT$, then at time $T$ a suitable disc contains more than $K$ times this amount, and the difference has come from its surroundings.
+On discs of fixed radius there is therefore no bound in terms of $\norm{u_0}_\infty$ alone that holds for all time.
+We state a lower bound for $\norm{\omega_0}_\infty$ in the case $\nu=0$, because the term $U/W$ in Gallay's condition is large when the initial vorticity is small. For $\nu>0$ the initial vorticity of our examples tends to zero as $T\to\infty$.
+
+If one prefers $\norm{u_0}_\infty=1$, one can rescale the examples in Theorem~\ref{ulthm}. Let $a=1/\norm{u_0}_\infty\in[1,\frac83]$. For $\nu=0$ the flow
+$a\,u(x/a,t)$ has the same times and the same maximum of the vorticity, and only the discs become larger. For $\nu>0$ we take
+$a\,u(ax,a^2t)$, so that the normalized example at time $T$ comes from the example built for the time $a^2T$. In our proof
+$\norm{u_0}_\infty$ does not depend on $T$, and so all large times occur.
+
+\subsection{Instantaneous loss of boundedness}\label{ssloss}
+In this subsection $\nu=0$ and the energy is finite.
+A weak solution of the Euler equations with data $u_0\in L^2$ is a divergence-free $u\in C([0,\infty);L^2)$ with
+$u(0)=u_0$ and
+\[
+ \int_0^\infty\!\!\int_{\R^2}\big(u\cdot\partial_t\psi+(u\otimes u):\nabla\psi\big)\,dx\,dt
+ +\int_{\R^2}u_0\cdot\psi(x,0)\,dx=0
+\]
+for all divergence-free $\psi\in C_c^\infty(\R^2\times[0,\infty);\R^2)$.
+
+\begin{theorem}\label{cont}
+There are a continuous, compactly supported, divergence-free field $u_0$ on $\R^2$ and a
+weak solution $u\in C([0,\infty);L^2(\R^2))$ of the Euler equations with $u(0)=u_0$ and the
+following properties.
+\begin{enumerate}
+\item There is a continuous curve $Y_\infty(t)$ in $\R^2$ such that $u$ is smooth on
+$\{(x,t):x\ne Y_\infty(t)\}$. The energy $\frac12\norm{u(t)}_2^2$ is constant, and the
+vorticity is bounded in $L^q$, uniformly in time, for every $1\le q<2$.
+\item For almost every $t>0$ the velocity $u(t)$ is essentially unbounded in every
+neighbourhood of $Y_\infty(t)$.
+\item There are smooth solutions $v^J$, $J\ge1$, of the Euler equations, supported in a fixed ball for all
+times, with $v^J(0)\to u_0$ uniformly and $\sup_{t\ge0}\norm{v^J(t)-u(t)}_2\to0$ as $J\to\infty$.
+\end{enumerate}
+\end{theorem}
+
+The solution has compact support because the vortices are nested. Since its vorticity lies in $L^q$ for
+$1\le q<2$, the velocity $u(t)$ lies in $L^r$ for $1\le r<\infty$. So the canonical pressure $p(t)$,
+which is determined up to a function of time, can be chosen in $L^r$ for $1<r<\infty$.
+
+\paragraph{Generic data.} In Theorem~\ref{cont} a single infinite nest of vortices loses boundedness near one moving point. There the velocity is given by an explicit lacunary series, and we know only for almost every $t$ that its partial sums are unbounded. With
+infinitely many finite nests we reach every positive time. The loss is then generic among continuous velocities of finite energy, and the solution is the only one in a natural class. Let $X$ be the Banach space of the divergence-free fields in $C_0(\R^2)\cap L^2(\R^2)$
+with the norm $\norm{u_0}_X=\norm{u_0}_\infty+\norm{u_0}_2$. We call a weak solution $w$ with data $u_0$ \emph{admissible} if
+$\norm{w(t)}_2\le\norm{u_0}_2$ for all $t\ge0$. In this definition we require only that $w$ is weakly continuous in time with values in $L^2$.
+
+\begin{theorem}\label{typical}
+There is a countable intersection $\mathcal G$ of dense open subsets of $X$ such that every $u_0\in\mathcal G$ has the following properties.
+\begin{enumerate}
+\item The Euler equations have exactly one admissible weak solution $u$ with data $u_0$, and its energy is constant.
+\item For every $t>0$ the velocity $u(t)$ is essentially unbounded.
+\item For every $t>0$ the solutions $u^\nu$ of the Navier--Stokes equations with viscosity $\nu>0$ and the same data
+satisfy $\norm{u^\nu(t)}_\infty\to\infty$ as $\nu\to0$.
+\end{enumerate}
+\end{theorem}
+
+Galeati \cite[Theorem 1.1]{G} proved that for generic data in $L^2$ there is exactly one admissible solution, that its energy is constant, and
+that it is the limit of the Navier--Stokes solutions. We use his method, which combines smooth approximations with the relative energy estimate of
+Brenier, De Lellis and Sz\'ekelyhidi \cite{BDS}. Guo, Xiong and Zhao \cite[Theorem 1.4]{GXZ2} applied the method to a single datum, by an approximation that converges
+very fast. In the same way we construct a single $u_0$ with the properties (1), (2) and (3) that is smooth except at one point (Proposition~\ref{explicit}). To reach every positive time we cover the intervals $[\frac1n,n]$ by finitely many flows, as in the proof of \cite[Theorem 1.1]{GXZ2}. The same idea is used for large times in our proof of Theorem~\ref{main}. What is new here is that the solutions are unbounded.
+
+In Theorem~\ref{typical} we do not say where in the plane $u(t)$ is unbounded, and the vortices in its proof are very far away. With a different argument we can show that this happens everywhere.
+
+\begin{theorem}\label{place}
+There is a countable intersection $\mathcal G'\subset\mathcal G$ of dense open subsets of $X$ such that for every $u_0\in\mathcal G'$, every $t>0$ and every disc $B$ the velocity $u(t)$ is essentially unbounded on $B$, and $\norm{u^\nu(t)}_{L^\infty(B)}\to\infty$ as $\nu\to0$.
+\end{theorem}
+
+For this theorem we put tiny vortices on particles of a given smooth flow. That a small vortex stays concentrated in a smooth surrounding flow is known from Marchioro and Pulvirenti \cite{MP}. We need more, namely that its core stays nearly circular on its own scale. For this we use the second moment, as in the work on the
+stability of circular vortex patches \cite{SV,WP}, and average over the fast rotation.
+
+Not all data in $X$ have the properties in these theorems. Solutions with bounded vorticity stay bounded, for instance. Moreover, Mengual \cite[Theorem 1.4]{M} found initial velocities of finite energy with vorticity in $L^1\cap L^p$,
+$2<p<\infty$, for which there are infinitely many bounded admissible solutions. Such velocities are continuous and vanish at infinity, so they lie in $X$.
+
+\paragraph{Which regularity is kept.} The proof of Theorem~\ref{cont} shows that $\norm{v^J(t)}_\infty\to\infty$ as $J\to\infty$ for
+almost every $t>0$, although the data $v^J(0)$ converge uniformly. For derivatives of the velocity such losses are known. Bourgain and Li
+\cite[Theorem 1.5]{BL} construct compactly supported planar data in $C^k$, for every integer
+$k\ge1$, with $\operatorname{ess\,sup}_{0<t\le t_0}\norm{D^ku(t)}_\infty=\infty$ for every
+$t_0>0$, while the derivatives of order $k-1$ stay continuous. Data with such losses are dense \cite[Theorem 1.1]{BL}. Elgindi and Masmoudi \cite[Theorems 1.5
+and 7.1]{EM} proved such losses independently, by a different method. On the other hand, if the derivatives of order $k\ge1$ of the initial velocity are H\"older continuous with an exponent $0<\alpha<1$, then they remain so for all time, by the work of
+Wolibner \cite{W} and H\"older \cite{H}. If only the velocity itself is H\"older continuous with an exponent $0<\alpha<1$, this can fail. Guo, Xiong and Zhao \cite[Theorem 1.1]{GXZ2} recently constructed planar
+solutions that lose the regularity of their initial velocity at every positive time. In their examples the velocity remains
+bounded. Theorems~\ref{cont}, \ref{typical} and~\ref{place} concern the remaining order zero, where the boundedness of the velocity is lost (Figure~\ref{fig:loss}).
+
+In three dimensions Guo, Xiong and Zhao \cite[Theorem 1.1]{GXZ} proved inflation of the $L^p$ norm of the velocity along smooth
+solutions for $1<p<\infty$, $p\ne2$. For $1<p<2$ their flows, like ours, start from velocities that nearly cancel,
+in their case those of two vortex rings of opposite circulation, which move apart later. Our flows are planar, and the maximum of the velocity becomes infinite.
+
+\paragraph{Weak solutions.} Without a condition on the energy, bounded or continuous data say
+little about later times. For example, let $G$ be an open disc. Proposition 3.3 of De Lellis and
+Sz\'ekelyhidi \cite{DS}, applied with the zero subsolution and the energy density
+$\frac12|v(x,t)|^2=t(2-t)1_G(x)$ for $0<t<2$, gives weak solutions that start from zero and whose
+speed jumps across $\partial G$ at all these times. The proposition gives weak continuity in time.
+Since the energy is continuous, the solutions lie in $C([0,2];L^2)$, vanish at $t=2$ and can be
+extended by zero. Their energy increases for $0<t<1$. By contrast, the solutions in Theorems~\ref{cont} and~\ref{typical} have constant energy, and for the data in Theorem~\ref{typical} and Proposition~\ref{explicit} no
+other admissible solution exists.
+
+\paragraph{Viscosity.} Theorem~\ref{cont} has no counterpart for the unforced planar Navier--Stokes
+equations with a fixed viscosity. For bounded and uniformly continuous data, their mild solution is
+bounded on every bounded time interval by a constant that depends only on the viscosity, the interval
+and the initial maximum; see Giga, Matsui and Sawada \cite{GMS} and Gallay \cite[Theorem 1.1 and
+(1.11)]{Ga}. Theorem~\ref{typical} shows that this constant must tend to infinity as the viscosity tends to zero. Indeed, for suitable fixed data the maximum of the solution tends to infinity at
+every fixed time $t>0$.
+
+\subsection{Related constructions}
+Crouseilles and Faou \cite{CF} found explicit
+quasi-periodic solutions of the Euler equations on the two-dimensional torus. In these solutions a shear flow carries radial
+vortices with compactly supported velocity along strips
+on which the shear flow has constant velocity. Enciso, Peralta-Salas and Torres de Lizaur \cite{EPT}
+extended the construction to dimension three and all even dimensions. In dimension two
+they also showed that the initial stream functions of such solutions are dense in $L^q$
+for $1\le q<\infty$, and weak-$*$ dense in $L^\infty$. We build on this idea of compactly supported vortices
+on a steady background. In our case the vortices are carried by a flow in
+locally rigid rotation. We can therefore repeat the construction inside each vortex,
+on arbitrarily many scales, and add the velocities of all scales at one point.
+
+\medskip
+Section~2 explains the ideas of the proofs. Sections~\ref{secnest} to~\ref{secvisc} contain the nested vortices and the growth for all time, Section~\ref{seczero} the loss of boundedness for the Euler
+equations, and Section~\ref{sec:discussion} a discussion with open questions. Five technical proofs are in the appendices. Page and theorem numbers of cited papers refer to the arXiv version if the references list one.
+
+\section{Idea of the proofs}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\textwidth]{fig_nested_vortices.pdf}
+\caption{Nested vortices. Each vortex lies in the rigidly rotating core of the next larger one, and the disc in the middle shows the second vortex
+enlarged. The arrows are the velocities that the four vortices give to the point in all the cores. In the drawing, consecutive radii have the ratio $4.5$
+instead of the ratio $9$ used below.}
+\label{fig:vortices}
+\end{figure}
+
+\paragraph{Nesting.} We write $x^\perp=(-x_2,x_1)$ and $\nabla^\perp\phi=(-\partial_2\phi,\partial_1\phi)$. Let $W=\nabla^\perp\phi$ be a planar flow that solves the Euler equations and is
+supported in a small disc. In a frame that rotates with constant angular speed $A$, an additional force acts on the flow. It is a multiple of
+$AW^\perp$, and since $W^\perp=-\nabla\phi$, it is a gradient and changes only the pressure. We can therefore place the small flow
+in the rigidly rotating core of a larger vortex, and neither of them deforms the other (Lemma~\ref{nest}). The small flow
+may itself consist of nested vortices, so we can repeat the step. In this way we obtain exact Euler
+solutions with $J$ vortices whose radii form a geometric progression (Figure~\ref{fig:vortices}). The centre of each vortex moves on a circle around the
+centre of the next larger one, and the angular speeds add up. At a point in all the cores the velocity is, up to a bounded error, a sum
+\[
+ \sum_{j}b_j\,e(\theta_j(t))^\perp,\qquad e(\theta)=(\cos\theta,\sin\theta),\qquad\theta_j(t)=j\pi+\Omega_jt,
+\]
+with one vector for each scale. At $t=0$ the directions alternate and the vectors nearly cancel. Later the phases have changed, and
+the vectors can add up.
+
+\paragraph{Scales going to infinity.} Take the radii $9^j$, $1\le j\le J$, and speeds of order one; then $b_j$ is of order one and
+$\Omega_j$ of order $9^{-j}$. Everything is arranged for the time $T_J=\pi9^J$. Each quotient
+$T_J/9^j$ is an odd multiple of $\pi$, so $\Omega_jT_J$ is a sum of $J-j+1$ such multiples, and together with the initial phase $j\pi$ this gives the same direction for every $j$. At that time the speed is at least $J$, that is, of order $\log T_J$, although it was below
+$4$ at the start, whatever $J$ is (Figure~\ref{fig:computed}(a)). Copies of these flows, rescaled and placed far from each other, make up one flow whose speed is large at every large time.
+
+For the Navier--Stokes equations we begin with a viscosity so small that the vortices have acquired nothing but Gaussian tails by the time $T_J$. This costs an error so tiny that even its exponential growth does no harm. A change of scale then leads to every other viscosity, and a weighted estimate shows that distant copies hardly influence each other.
+Theorem~\ref{ulthm} comes from the same flows, because at the time $T_J$ the speed is large not just at one point but on a whole disc with radius of order $T_J$.
+
+\paragraph{Scales going to zero.} Now take the radii $9^{-m}$, $m\ge1$, with speeds of order $m^{-1/2}$. The angular speeds then grow geometrically.
+At $t=0$ we have an alternating series that converges, which is why the velocity is continuous. For $t>0$ the same sum is a lacunary trigonometric series whose coefficients are not square summable, and for almost every $t$ such a series has unbounded partial sums (Figure~\ref{fig:computed}(b)). On discs that shrink to one moving point the velocity
+follows these partial sums.
+
+\paragraph{Generic data.} Smooth flows are stable, and Theorem~\ref{typical} rests on this. If $v$ is a smooth Euler flow whose data have compact support, then an admissible solution that starts near $v(0)$ in
+$L^2$ stays near $v(t)$ in $L^2$ on bounded time intervals (Lemma~\ref{stab}). Suppose that $v(t)$ is large at one point. It is then large on a small disc, and every field that is close enough to it in $L^2$ has a large maximum, too. What we need, therefore, is a smooth flow close to any given one whose speed is large throughout a given time interval.
+Here the finite nests help once more. They are periodic in time, and finitely many small copies of one of them, turning at slightly different rates, cover the whole interval (Lemma~\ref{every}). We put these copies so far away that the given flow is almost at rest there. This hardly changes the data, and Theorem~\ref{typical} follows from Baire's theorem.
+
+For a single explicit example we place infinitely many such groups of vortices next to each other, smaller and smaller. If they shrink fast enough, the flows of finitely many groups approximate the solution better than small errors can grow, and by the stability estimate there is no other admissible solution (Proposition~\ref{explicit}).
+
+\paragraph{Every disc.} Distant vortices are of no use for Theorem~\ref{place}, where the speed has to be large in a given disc at every time in a given interval. Instead we put a tiny vortex on a particle of the given flow. The speed at its edge is a small fixed number $A$, so it turns very fast; the strain of the given flow averages out,
+and the vortex stays nearly circular (Appendix~\ref{app:insert}). The particles around it turn at rates that depend on their distance, and before long there are some on every side. At each time in the interval, therefore, the vortex pushes one of them in the direction that we want, and there it raises the first component of the velocity by at least $\frac A7$. We are free to choose where these particles
+start, and we choose places where the new vortex does not add to the earlier changes of the initial velocity. On finitely many of the particles we put much smaller vortices, and so on. After sufficiently many steps the speed is as large as we like, while the initial velocity has changed by less than $2A$.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\textwidth]{fig_computed.pdf}
+\caption{The sums of velocities in the two constructions, computed from the formulas. (a)~Grey: the speed at the point $X_0(t)$, which lies in the cores of all eight
+vortices; see~\eqref{center}. Green: the largest value of this speed up to the time $t$. (b)~The speed at the centre of vortex $m+1$ in Theorem~\ref{cont}, at three times.
+It equals $|S_m(t)|$, with $S_m$ from Lemma~\ref{shell}.}
+\label{fig:computed}
+\end{figure}
+
+\section{Nested vortices}\label{secnest}
+
+For $x=(x_1,x_2)$ let $x^\perp=(-x_2,x_1)$, let
+$\nabla^\perp\phi=(-\partial_2\phi,\partial_1\phi)$, and let $R_\theta$ be the rotation
+by the angle $\theta$. Write $e(\theta)=(\cos\theta,\sin\theta)$. Discs $B(a,r)$ are closed.
+
+The nested vortices rest on the next lemma: the rigid core of a radial vortex $U$ can carry any planar flow $W$ of small support, which turns with
+the core and is not changed otherwise.
+
+\begin{lemma}\label{nest}
+Let $W=\nabla^\perp\phi$ be a smooth Euler solution with pressure $q$, and let $W$, $\phi$
+and $q$ be supported in $B(0,r)$ for all times. Let $U(x)=f(|x|)x^\perp$ be smooth, with
+support in $B(0,r_1)$ and $U(x)=A x^\perp$ for $|x|\le\varrho$, where $A\ne0$. Let
+$a\in\R^2$ with $|a|+r\le\varrho$, and put $z=R_{-A t}x-a$. Then
+\[
+ u(x,t)=U(x)+R_{A t}W(z,t)
+\]
+is a smooth Euler solution with pressure
+\[
+ p(x,t)=-\int_{|x|}^\infty sf(s)^2\,ds+q(z,t)+2A\,\phi(z,t),
+\]
+and $u$, $p$ and a stream function of $u$ are supported in $B(0,r_1)$.
+\end{lemma}
+\begin{proof}
+Let $\widehat W(x,t)=R_{A t}W(z,t)$. It is supported in $B(0,\varrho)$, where
+$U=A x^\perp$. As $\frac{d}{d\theta}R_\theta w=(R_\theta w)^\perp$,
+\[
+ \partial_t\widehat W=A\widehat W^\perp-(U\cdot\nabla)\widehat W
+   +R_{A t}(\partial_tW)(z,t),\qquad
+ (\widehat W\cdot\nabla)U=A\widehat W^\perp .
+\]
+Hence $\partial_t\widehat W+(U\cdot\nabla)\widehat W+(\widehat W\cdot\nabla)U
++(\widehat W\cdot\nabla)\widehat W=2A\widehat W^\perp-\nabla_x[q(z,t)]$. Since
+$W^\perp=-\nabla\phi$, the first term is $-2A\nabla_x[\phi(z,t)]$. Also
+$(U\cdot\nabla)U=-f(|x|)^2x$. This gives the formula for $p$. A stream function is
+$-\int_{|x|}^\infty sf(s)\,ds+\phi(z,t)$. The pressure has compact support and solves
+$-\Delta p=\dv\dv(u\otimes u)$, so it is the canonical one.
+\end{proof}
+
+The term $2A\phi$ in the pressure balances the Coriolis force of the rotating frame. In the plane this is always possible, because $W^\perp$ is a gradient.
+
+
+\section{Scales going to infinity: the Euler equations}\label{seceuler}
+
+We build the Euler flow of Theorem~\ref{main} in two stages. First comes a finite hierarchy of $J$ nested vortices, whose speed is
+below $4$ at the start and at least $J$ at a time $T_J$; then we place rescaled copies of such hierarchies far from each other. The radii are
+powers of $9$, because $9$ is odd, which makes all phases agree at the time $T_J$, and large enough for each vortex to fit into the
+rigid core of the next one.
+
+To identify our explicit flow as the solution with the given initial velocity we need a simple case of uniqueness in Serfati's class; see \cite[Theorem 2.5]{AKLN}. Its proof is in Appendix~\ref{app:unique}.
+
+\begin{lemma}\label{unique}
+Let $u$ and $v$ be Euler solutions on $[0,S]$ with the same data, with bounded velocity
+and vorticity, and let $\nabla u$ be bounded. Then $u=v$.
+\end{lemma}
+
+
+\paragraph{The hierarchy.} Fix $g\in C_c^\infty([0,\infty))$ with $0\le g\le1$,
+$g=1$ on $[0,\frac32]$ and $g=0$ on $[2,\infty)$. For $j\ge1$ let
+\[
+ \ell_j=9^j,\qquad V_j(y)=\ell_j^{-1}g(|y|/\ell_j)\,y^\perp .
+\]
+Then $|V_j|\le2$, $V_j$ is supported in $B(0,2\ell_j)$, and $V_j(y)=\ell_j^{-1}y^\perp$
+for $|y|\le\frac32\ell_j$. Given $J\ge1$
+let
+\begin{equation}\label{X}
+ X_J=0,\qquad X_{j-1}=X_j+\ell_je(\theta_j),\qquad
+ \theta_j(t)=j\pi+\Omega_jt,\qquad \Omega_j=\sum_{i=j}^J\ell_i^{-1},
+\end{equation}
+for $1\le j\le J$, and
+\begin{equation}\label{uJ}
+ u^J(x,t)=\sum_{j=1}^JV_j\big(x-X_j(t)\big).
+\end{equation}
+
+Here $X_j$ is the centre of level $j$. Since the centre $X_{j-1}$ of the next smaller vortex lies in the core of level $j$, it is turned by this level and by all larger ones, and the
+angle $\theta_j$ changes at the rate $\Omega_j$. The next proposition gives bounds for the derivatives that do not depend on $J$, a small speed at the start, and a large speed at the time $T_J$.
+
+\begin{proposition}\label{euler}
+\begin{enumerate}
+\item $u^J$ is a smooth Euler solution, and $u^J$ and its pressure are supported in
+$B(0,2\ell_J)$ for all $t$. Moreover $|\nabla^mu^J|\le C_m$ for $m\ge1$, with $C_m$
+independent of $J$ and $t$.
+\item For $t\ge0$,
+\begin{equation}\label{finite}
+ \norm{u^J(t)}_\infty\le\frac{27}8+\frac98\sum_{i=1}^J\min\{2,\Omega_it\}.
+\end{equation}
+So $\norm{u^J(0)}_\infty<4$, and $\norm{u^J(t)}_\infty\le C\log(2+t)$ with $C$ independent
+of $J$.
+\item At $T_J=\pi9^J$ one has $|u^J(X_0(T_J),T_J)|\ge J$. If $|t-T_J|\le1$ then
+$|u^J(X_0(t),t)|\ge\frac12J$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(1) For $2\le j\le J$ the disc $B(X_{j-1},2\ell_{j-1})$ lies in
+$B(X_j,\ell_j+\frac29\ell_j)$, hence in the rigid core $B(X_j,\frac32\ell_j)$ of level $j$. Apply Lemma~\ref{nest} from the
+smallest level outwards. The field $V_1$ is a steady solution. If the levels below
+$j$, centred at $X_{j-1}$, form a solution, then adding $V_j$ with
+$A=\ell_j^{-1}$ and the shift $a=\ell_je(j\pi)$ gives a solution, in which all angles of levels $i\le j$ gain
+the rate $\ell_j^{-1}$. This is \eqref{X}. The derivative bounds
+follow from $|\nabla^mV_j|\le C_m\ell_j^{-m}$.
+
+(2) Outside $B(0,2\ell_J)$ the field vanishes. Otherwise let $k$ be the smallest level
+with $x\in B(X_k(t),2\ell_k)$. The levels below $k$ vanish at $x$. For $j>k$ the point $x$
+lies in the rigid core of level $j$ and
+\[
+ V_j(x-X_j)=\sum_{i=k+1}^j9^{i-j}e(\theta_i)^\perp+\ell_j^{-1}(x-X_k)^\perp .
+\]
+The last term is at most $2\cdot9^{k-j}$, with sum over $j>k$ at most $\frac14$. The
+double sum over $j>k$ equals
+\begin{equation}\label{ci}
+ \sum_{i=k+1}^Jc_i\,e(\theta_i(t))^\perp,\qquad
+ 1\le c_i=\sum_{j=i}^J9^{i-j}\le\tfrac98 .
+\end{equation}
+At $t=0$ we have $e(\theta_i)=(-1)^ie(0)$. As $c_i$ is monotone in $i$ and the signs
+alternate, the size of \eqref{ci} is then at most $\frac98$. This holds for every $k$, and
+$k$ may depend on $x$ and $t$. At time $t$ each unit vector
+has moved by at most $\min\{2,\Omega_it\}$. With $|V_k|\le2$ and
+$2+\frac98+\frac14=\frac{27}8$ this proves \eqref{finite}. Since
+$\Omega_i\le\frac98\,9^{-i}$, the terms with $9^i\le t$ give at most $C\log(2+t)$, and the
+others are bounded by a geometric series.
+
+(3) For each $j$ the number $T_J/\ell_j=\pi9^{J-j}$ is an odd multiple of $\pi$.
+So $\Omega_jT_J$ is a sum of $J-j+1$ odd multiples of $\pi$, and
+$\theta_j(T_J)\equiv(J+1)\pi$ modulo $2\pi$ for every $j$. By \eqref{X},
+$|X_0-X_j|\le\sum_{i\le j}\ell_i\le\frac98\ell_j$. So $X_0$ lies in all the rigid cores and
+\begin{equation}\label{center}
+ u^J(X_0,t)=\sum_{j=1}^J\sum_{i=1}^j9^{i-j}e(\theta_i(t))^\perp .
+\end{equation}
+At $t=T_J$ all unit vectors agree and the sum is at least $J$. For $|t-T_J|\le1$
+the angles change by at most $\Omega_1\le\frac18$, and $\cos\frac18>\frac12$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main} for $\nu=0$]
+If $u$ solves the Euler equations so does $u(x/\lambda,t/\lambda)$. For
+$1\le\lambda\le9$ the rescaled $u^J$ is at least $\frac12J$ somewhere at every time in
+$[\lambda T_J,\lambda T_J+1]$. The finitely many values $\lambda=1+i/T_J$ with integers
+$0\le i\le8T_J$ make these intervals cover $[T_J,T_{J+1}]$, because $T_{J+1}=9T_J$. Do this for all $J\ge1$, add the steady solution $V_1$ to the list,
+and call the solutions $u_1,u_2,\ldots$ and their pressures $p_1,p_2,\ldots$. Let $u_k$
+and $p_k$ be supported in $B(0,\varrho_k)$. Choose centres $a_k$ on a ray such that the
+discs $B(a_k,\varrho_k)$ are disjoint and every bounded set meets only finitely many of
+them, and put
+\[
+ u(x,t)=\sum_ku_k(x-a_k,t),\qquad p(x,t)=\sum_kp_k(x-a_k,t).
+\]
+These sums are locally finite, so $u$ is smooth and solves \eqref{ns} with pressure $p$.
+By Proposition~\ref{euler}, $\norm{u(0)}_\infty\le4$, all derivatives of $u$ in $x$ are
+bounded, and
+\begin{equation}\label{logup}
+ \norm{u(t)}_\infty\le C\log(2+t).
+\end{equation}
+
+The pressure is the canonical one. Indeed the partial sums $u^{(N)}$ and $p^{(N)}$
+have compact support, so $p^{(N)}$ is the canonical pressure of $u^{(N)}$, and
+$\norm{p^{(N)}(t)}_{\rm BMO}\le C\norm{u^{(N)}(t)}_\infty^2$ is bounded in $N$ by
+\eqref{logup}. On each disc $p^{(N)}=p$ for large $N$, hence $p(t)\in{\rm BMO}$. In BMO the
+solution of $-\Delta p=\dv\dv(u\otimes u)$ is unique up to a constant
+\cite[Lemma 2.2]{Ga}. By Lemma~\ref{unique}, $u$ is the only solution with these data.
+
+For $t\in[T_J,T_{J+1}]$ we have $\norm{u(t)}_\infty\ge\frac12J\ge c\log(2+t)$, and for
+$0\le t\le T_1$ we have $\norm{u(t)}_\infty\ge\norm{V_1}_\infty\ge1$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{inflation}]
+Use $\kappa u^J(\mu x,\kappa\mu t)$ with $4\kappa=\eps$, then an integer $J\ge\max\{1,4\eps^{-2}\}$, then
+$\mu$ so large that $T_J<\eps\kappa\mu$.
+\end{proof}
+
+
+Since the flows $u^J$ are periodic in time, finitely many rescaled copies of one of them give a large speed not only at one time but during a whole interval. We use this in Section~\ref{seczero}.
+
+\begin{lemma}\label{every}
+For every $\eps\in(0,1)$ there is a smooth Euler solution $q$ with bounded gradient on $\R^2\times[0,\infty)$ such that $q$ and its pressure are supported in $B(0,\eps)$ for all times, $\norm{q(0)}_\infty\le\eps$, and
+\[
+ \norm{q(t)}_\infty\ge\eps^{-1}\qquad\text{for all }t\in[\eps,\eps^{-1}].
+\]
+\end{lemma}
+\begin{proof}
+The numbers $2T_J/\ell_j=2\pi9^{J-j}$ are integer multiples of $2\pi$. By \eqref{X} and \eqref{uJ}, $u^J$ therefore has the period $2T_J$ in time, and by Proposition~\ref{euler}(3) its speed is at least $\frac12J$ somewhere whenever $t$ is within distance $1$ of an odd multiple of $T_J$.
+
+Let $\kappa=\frac\eps4$, and fix integers $J\ge8\eps^{-2}$ and $N\ge2T_J\eps^{-2}$. For $\mu>0$ and $0\le i\le N$ consider the Euler solutions
+\[
+ \kappa u^J(\mu_ix,\kappa\mu_it),\qquad \mu_i=\mu+\frac{i\eps}\kappa .
+\]
+Their data are at most $4\kappa=\eps$, and their supports lie in discs of radius $2\ell_J/\mu$. Let $t\in[\eps,\eps^{-1}]$. The numbers $\kappa\mu_it=\kappa\mu t+i\eps t$ increase with $i$ in steps of length $\eps t\le1$, and together these steps cover the length $N\eps t\ge N\eps^2\ge2T_J$. So one of these
+numbers is within distance $1$ of an odd multiple of $T_J$, and the speed of the corresponding solution at the time $t$ is at least $\frac12\kappa J\ge\eps^{-1}$. Since $N$ does not depend on $\mu$, we can choose $\mu$ so large that all $N+1$ supports fit into disjoint discs in $B(0,\eps)$. The sum of the solutions, translated to these discs, is $q$.
+\end{proof}
+
+
+\section{Scales going to infinity: positive viscosity}\label{secvisc}
+
+With viscosity the vortices spread, and distant copies no longer have disjoint supports. Against the spreading we take
+the viscosity so small that each vortex has acquired only a Gaussian tail by the time $T=T_J+1$. The error is then of order $e^{-c/(\nu T)}$ but can grow by a factor $e^{CT}$, which is why $\nu T^2$ has to be small in Proposition~\ref{visc}. A
+scaling leads from this small viscosity to viscosity one. It stretches the time $T_J$ to a multiple of $T_J^3$, and for the logarithm this is only a constant factor. As for the distant copies,
+Lemma~\ref{local} says that initial velocities agreeing on a large disc give nearly the same flow near its centre, so we can still combine the copies in one flow. Both proofs are in Appendix~\ref{app:visc}.
+
+\begin{proposition}\label{visc}
+There is $\delta>0$ such that for all large $J$ and all
+$0<\nu\le\delta T_J^{-2}$ the Navier--Stokes solution $u^{J,\nu}$ with data
+$u^J(0)$ satisfies $|u^{J,\nu}(X_0(t),t)|\ge\frac13J$ for $T_J\le t\le T_J+1$.
+\end{proposition}
+
+
+\begin{lemma}\label{local}
+Let $\nu=1$, and let $u,v$ be mild solutions of \eqref{ns} whose data are divergence free,
+uniformly continuous, bounded by $4$, and coincide on $B(a,R')$. Then
+$|u-v|\le C(T)(1+R)^{1/2}(1+R')^{-1/2}$ on $B(a,R)\times[0,T]$, where $C(T)$ depends only
+on $T$.
+\end{lemma}
+
+
+\begin{proof}[Proof of Theorem~\ref{main} for $\nu>0$]
+If $v$ solves \eqref{ns} with viscosity one, then $\sqrt\nu\,v(x/\sqrt\nu,t)$ solves it with
+viscosity $\nu$. So let $\nu=1$. If $0<\kappa\le\delta T_J^{-2}$, the field
+$u^{J,\kappa}(\kappa x,\kappa t)$ solves \eqref{ns} with viscosity one. Its data are
+below $4$, with derivatives bounded uniformly in $J$ and $\kappa$, and have compact
+support. Somewhere it is at least $\frac13J$ at each time of
+$[T_J/\kappa,(T_J+1)/\kappa]$. Let $s_J=\delta^{-1}T_J^3$. For
+$s\in[s_J,s_{J+1}]$ the choice $\kappa=T_J/s$ is admissible, and the interval
+starts at $s$ and has length $s/T_J$. Fix $J_0\ge4$ such that Proposition~\ref{visc} applies to all
+$J\ge J_0$. These lengths are at least $s_J/T_J>0$. So for each $J\ge J_0$ finitely many of these
+solutions cover the compact interval $[s_J,s_{J+1}]$. Enumerate all of them as $u_1,u_2,\ldots$, with
+data supported in $B(0,\varrho_k)$ and intervals $I_k$. They cover $[s_*,\infty)$ with $s_*=s_{J_0}$. Include one more solution in the list, with data
+$V(x)=\varrho^{-1}g(|x|/\varrho)x^\perp$. This is a rotationally symmetric swirl, so it
+evolves by the heat equation. On the circle $|x|=\varrho$ its speed is one at $s=0$, and
+$\norm{e^{s\Delta}V-V}_\infty\le Cs^{1/2}\norm{\nabla V}_\infty\le Cs_*^{1/2}/\varrho$ for
+$0\le s\le s_*$. So for $\varrho$ large the speed stays above $\frac12$ on this circle.
+
+By Lemma~\ref{local} there are radii $R_k'\ge\varrho_k$, each depending only on $u_k$ and
+$I_k$, with the following property. Let $u$ be a solution with data bounded by $4$ that
+agree with those of $u_k(\cdot-a_k,\cdot)$ on $B(a_k,R_k')$. Then the two solutions differ
+by at most one at the points where $u_k$ is known to be large, for all times in $I_k$,
+because these points stay in a bounded set. For $V$ we ask for a difference of at most
+$\frac14$ on the circle $|x-a_k|=\varrho$, for all times in $[0,s_*]$. Choose the centres $a_k$ on a ray, one after the
+other, with $|a_k-a_l|>R_k'+R_l'+1$ for $k\ne l$, and let $u_0=\sum_ku_k(x-a_k,0)$. This
+field is bounded by $4$, its derivatives are bounded, and the property applies to its
+solution $u$ for every $k$. For $J\ge J_0$ and $s\in[s_J,s_{J+1}]$ we get
+$\norm{u(s)}_\infty\ge\frac13J-1\ge\frac1{12}J\ge c\log(2+s)$ with some $c>0$, and
+$\norm{u(s)}_\infty\ge\frac14$ for $s\in[0,s_*]$. So the bound holds for all
+times with a smaller $c$.
+\end{proof}
+
+At the time $T_J$ the speed is large not only at $X_0$, and Theorem~\ref{ulthm} uses this: if $1\le d<J$, the velocities of the $d$ largest vortices add up
+on a whole disc with radius of order $9^{-d}\ell_J$.
+
+\begin{proof}[Proof of Theorem~\ref{ulthm}]
+Fix an integer $d>\frac{13}4+4\sqrt K$, let $J>d$ and $m=J-d$. Let
+$x\in B(X_m,2\ell_m)$ at time $T_J$, and let $k\le m$ be the smallest level with
+$x\in B(X_k,2\ell_k)$. All vectors in \eqref{ci} now agree, so
+\begin{equation}\label{disc}
+ |u^J(x,T_J)|\ge(J-k)-2-\tfrac14\ge d-\tfrac94 .
+\end{equation}
+If $R\le\frac12\ell_m$ then $B(X_0,R)\subset B(X_m,2\ell_m)$, because
+$|X_0-X_m|\le\frac98\ell_m$. Moreover $u^J(0)=V_J$ on the circle $|x|=\frac32\ell_J$, so
+$\frac32\le\norm{u^J(0)}_\infty\le4$. We show that $c=9^{-d}/(8\pi)$ is suitable.
+
+\emph{Euler.} Let $T\ge4T_{d+1}$. Choose $J>d$ with $4T_J\le T<4T_{J+1}$ and put
+$\lambda=T/(4T_J)\in[1,9)$. The field $\frac14u^J(x/\lambda,t/(4\lambda))$ is an Euler
+solution. By \eqref{disc}, at time $T$ its mean energy on
+the disc of radius $R$ about $\lambda X_0(T_J)$ is at least $\frac1{16}(d-\frac94)^2>K$
+if $R\le\frac12\lambda\ell_m$. As $\ell_m=9^{-d}\ell_J$ and $T=4\pi\lambda\ell_J$, this means
+$R\le cT$. The initial vorticity at $\lambda X_0(0)$ is
+$\frac1{4\lambda}\sum_j2\ell_j^{-1}\ge\frac1{36}\cdot\frac29=\frac1{162}$.
+
+\emph{Navier--Stokes.} Let $0<\kappa\le\delta T_J^{-2}$. At time $T_J$ the distance of
+$u^{J,\kappa}$ and $u^a$ in $L^\infty$ is at most $Ce^{-T_J/3}$ by \eqref{close}. As
+$\norm{V_j^\kappa-V_j}_\infty\le C(\kappa T_J)^{1/2}\norm{\nabla V_j}_\infty$, the distance
+of $u^a$ and $u^J$ is at most $C(\kappa T_J)^{1/2}\le C(\delta/T_J)^{1/2}$. So we can fix
+$J>d$, depending only on $K$, such that
+$|u^{J,\kappa}(x,T_J)|\ge d-\frac{13}4$ for all $x\in B(X_m,2\ell_m)$ and all
+$\kappa\le\delta T_J^{-2}$. For $T\ge16\nu T_J^3/\delta$ let $\kappa=16\nu T_J/T$. The field
+\[
+ \tfrac14\,u^{J,\kappa}\Big(\frac{\kappa x}{4\nu},\frac{\kappa t}{16\nu}\Big)
+\]
+solves \eqref{ns} with viscosity $\nu$, and its initial derivatives are bounded
+independently of $T$. At time $T$ its mean energy on the disc of
+radius $R$ about $\frac{4\nu}\kappa X_0(T_J)$ is at least
+$\frac1{16}(d-\frac{13}4)^2>K$ if $R\le2\nu\ell_m/\kappa$. As
+$2\nu\ell_m/\kappa=\ell_mT/(8T_J)=cT$, this proves the theorem.
+\end{proof}
+
+
+\paragraph{Generic data.} Among velocities that vanish at infinity an unbounded speed is generic. We write $X_\infty$ for the Banach space of the divergence-free fields in $C_0(\R^2)$ with the maximum norm.
+
+\begin{proposition}\label{typicalgrowth}
+Let $\nu>0$, and let $h(t)>0$ be a function of $t>0$ that tends to zero as $t\to\infty$. There is a countable intersection of dense open subsets of $X_\infty$ such that for every $u_0$ in it the solution of \eqref{ns} satisfies
+\[
+ \limsup_{t\to\infty}\frac{\norm{u(t)}_\infty}{h(t)\log t}=\infty\qquad\text{and}\qquad\liminf_{t\to\infty}\norm{u(t)}_\infty=0 .
+\]
+\end{proposition}
+For example, $h(t)=1/\log\log(16+t)$ shows that for generic data the speed grows almost as fast as $\log t$ along one sequence of times, while it tends to zero along another. In particular it is unbounded in time.
+\begin{proof}
+By scaling we may take $\nu=1$. For an integer $n\ge1$ let $\mathcal U_n$ be the set of all $u_0\in X_\infty$ with $\norm{u(t)}_\infty>n\,h(t)\log t$ for some $t>n$, and let $\mathcal V_n$ be the set of all $u_0\in X_\infty$ with $\norm{u(t)}_\infty<\frac1n$ for some $t>n$. For fixed $t$ the solution $u(t)$ depends
+continuously on $u_0$ in the maximum norm, by the proof of Lemma~\ref{local} without the weight, so $\mathcal U_n$ and $\mathcal V_n$ are open. If $u_0$ lies in all these sets, then both limits are as claimed.
+
+It remains to show that $\mathcal U_n$ and $\mathcal V_n$ are dense. The divergence-free fields in $C_c^\infty(\R^2)$ are dense in $X_\infty$, by the cutoff in the proof of Theorem~\ref{typical} in Section~\ref{seczero}. Let $\varphi$ be such a field. The solution with data $\varphi$ has bounded energy, and its vorticity satisfies
+$\norm{\omega(t)}_\infty\le Ct^{-1}\norm{\omega(0)}_1$ by Nash's inequality, because the drift in the vorticity equation is divergence free. Since $\norm u_\infty\le C\norm u_2^{1/2}\norm\omega_\infty^{1/2}$, its speed tends to zero. So $\varphi$ lies in all $\mathcal V_n$.
+
+Now let $\eps>0$. In the proof of Theorem~\ref{main} we
+found, for every large $J$, a solution with compactly supported data below $4$ whose speed reaches $\frac13J$ at the time $\delta^{-1}T_J^3$. Whenever $u(x,t)$ is a solution, so is $\mu u(\mu x,\mu^2t)$. We fix $\mu>0$ with $4\mu<\eps$. For
+every large $J$ we obtain a divergence-free $\zeta\in C_c^\infty(\R^2)$ with $\norm\zeta_\infty<\eps$ whose solution $P$ satisfies $|P(x_0,t_0)|\ge\frac13\mu J$ for some $x_0$ and for $t_0=\delta^{-1}\mu^{-2}T_J^3$. Since $\log t_0$ is at most a constant times $J$ and
+$h(t_0)\to0$ as $J\to\infty$, we can choose $J$ such that $t_0>n$ and $|P(x_0,t_0)|\ge2n\,h(t_0)\log t_0$. For $D>0$ let $z_D$ be the solution with data $\varphi+\zeta(\cdot-De_1)$, where $e_1=(1,0)$. For large $D$ these data
+agree with $\zeta(\cdot-De_1)$ on $B(De_1,\frac D2)$. Lemma~\ref{local} holds for data with any fixed bound, by the same scaling. It shows that
+\[
+ z_D(x_0+De_1,t_0)-P(x_0,t_0)\to0\qquad(D\to\infty).
+\]
+Hence $\varphi+\zeta(\cdot-De_1)$ lies in $\mathcal U_n$ for large $D$, and its distance from $\varphi$ is less than $\eps$.
+\end{proof}
+
+
+\section{Scales going to zero: loss of boundedness}\label{seczero}
+
+Now the radii tend to zero, and with them the speeds $a_m=m^{-1/2}$ of the vortices, so that the initial velocity can be continuous. These speeds are not
+square summable, however, and this makes the velocity unbounded later. We number the vortices from the largest to the smallest and change the
+notation: $\lambda_m$, $Z_m$, $Y_m$, $\beta_m$ and $\Gamma_m$ take over the roles of $\ell_j$, $V_j$, $X_j$, $\theta_j$ and $\Omega_j$ in Section~\ref{seceuler}, while
+$g$ is the same cutoff function as there. For $m\ge1$ let
+\begin{equation}\label{par}
+ \lambda_m=9^{-m},\qquad a_m=m^{-1/2},\qquad A_m=\frac{a_m}{\lambda_m},\qquad
+ \Gamma_m=\sum_{k=1}^mA_k,\qquad b_m=\lambda_m\Gamma_m ,
+\end{equation}
+$Z_m(y)=A_m\,g(|y|/\lambda_m)\,y^\perp$, and $\Gamma_0=0$. The field $Z_m$ is $\nabla^\perp$ of a
+radial function supported in $B(0,2\lambda_m)$. Let
+\begin{equation}\label{Y}
+ Y_1=0,\qquad Y_{m+1}(t)=Y_m(t)+\lambda_me(\beta_m(t)),\qquad
+ \beta_m(t)=m\pi+\Gamma_mt .
+\end{equation}
+Then $|Y_n-Y_m|\le\sum_{i\ge m}\lambda_i=\frac98\lambda_m$ for $n\ge m$. So $Y_m$ converges uniformly in time to a continuous curve
+$Y_\infty$ with $|Y_\infty-Y_m|\le\frac98\lambda_m$. Put
+\[
+ v^J(x,t)=\sum_{m=1}^JZ_m(x-Y_m(t)),\qquad
+ u(x,t)=\sum_{m=1}^\infty Z_m(x-Y_m(t))\quad\text{for }x\ne Y_\infty(t).
+\]
+The term with index $m$ vanishes at distance more than $\frac{25}8\lambda_m$ from $Y_\infty(t)$. So for $x\ne Y_\infty(t)$ the second sum is finite. On the curve $Y_\infty$ the sum may diverge, and
+$u(t)$ is understood as an element of $L^2$. The discs
+$B_m=B(Y_m,2\lambda_m)$ satisfy
+\begin{equation}\label{balls}
+ B_{m+1}\subset B(Y_m,\tfrac{11}9\lambda_m)\subset B(Y_m,\tfrac32\lambda_m).
+\end{equation}
+Hence level $m+1$ and all smaller levels lie in the rigid core of level $m$. The field
+$Z_J$ is a steady solution. Lemma~\ref{nest}, applied to the levels $J-1,\ldots,1$ in this
+order, shows that $v^J$ is a smooth solution. After the application at level $k$ the offset
+$Y_{m+1}-Y_m$ rotates with speed $A_k+\dots+A_m$, for each $m\ge k$. For $k=1$ this is the speed
+$\Gamma_m$ in \eqref{Y}.
+
+Near the moving point $Y_\infty(t)$ the velocity is a partial sum of one trigonometric series, up to an error that tends to zero.
+
+\begin{lemma}\label{shell}
+Let $S_n(t)=\sum_{k=1}^nb_ke(\beta_k(t))^\perp$ and $S_0=0$. Then
+$|u(x,t)-S_{m-1}(t)|\le2b_m$ for $x\in B_m\setminus B_{m+1}$. The same bound holds for $v^J$
+if $m<J$, and for $x\in B_J$ if $m=J$.
+\end{lemma}
+\begin{proof}
+At such $x$ the levels with index larger than $m$ vanish. For $k<m$ the point lies in the core of level $k$,
+where $Z_k(x-Y_k)=A_k(x-Y_k)^\perp$. Let $y=x-Y_m$. Inserting
+$x-Y_k=y+\sum_{k\le i<m}\lambda_ie(\beta_i)$ and exchanging sums gives
+\[
+ \sum_{k<m}A_k(x-Y_k)^\perp=\Gamma_{m-1}y^\perp+\sum_{i<m}\lambda_i\Gamma_ie(\beta_i)^\perp
+ =\Gamma_{m-1}y^\perp+S_{m-1}.
+\]
+Since $0\le g\le1$, the remainder together with $Z_m(y)$ is at most $\Gamma_m|y|\le2\lambda_m\Gamma_m$.
+\end{proof}
+
+This series has coefficients that are not square summable and frequencies that grow at least by the factor $6$, and it converges at $t=0$.
+
+\begin{lemma}\label{numbers}
+We have $a_m\le b_m\le\frac65a_m$ and $\Gamma_{m+1}\ge6\,\Gamma_m$ for all $m$. The series
+$\sum_m(-1)^mb_m$ converges.
+\end{lemma}
+\begin{proof}
+By \eqref{par}, $b_m=\sum_{j=0}^{m-1}9^{-j}a_{m-j}$. Since $m/(m-j)\le1+j$ for $0\le j<m$, we
+get
+\[
+ \frac{b_m}{a_m}\le\sum_{j\ge0}9^{-j}(1+j)^{1/2}\le\sum_{j\ge0}9^{-j}\Big(1+\frac j2\Big)
+ =\frac{153}{128}<\frac65 .
+\]
+Then
+\[
+ \frac{\Gamma_{m+1}}{\Gamma_m}=1+\frac{9\,a_{m+1}}{b_m}
+ \ge1+\frac{9}{\sqrt2}\cdot\frac56>6 .
+\]
+Let $s_n=\sum_{i=1}^n(-1)^ia_i$, with $s_n=0$ for $n\le0$. This is a bounded convergent
+sequence, and $\sum_{m\le n}(-1)^mb_m=\sum_{j\ge0}(-1)^j9^{-j}s_{n-j}$ converges by dominated
+convergence.
+\end{proof}
+
+\paragraph{A lacunary series.} At $t=0$ the signs alternate and the series converges. Later the phases behave as if they were random: on every bounded set of positive measure the terms with high frequencies are almost orthogonal, so bounded
+partial sums on such a set would force $\sum b_k^2$ to be finite. For integer frequencies this is classical \cite[Ch.~V]{Zy}, for real ones it goes back to Hartman \cite{Ha}, and Appendix~\ref{app:lac} has a proof in the form that we need.
+\begin{lemma}\label{lac}
+Let $\Gamma_1>0$, $\Gamma_{k+1}\ge6\Gamma_k$, $\beta_k(t)=\varphi_k+\Gamma_kt$ with $\varphi_k\in\R$, and $b_k\ge0$
+with $\sum b_k^2=\infty$. Then $\sup_n|\sum_{k\le n}b_ke^{i\beta_k(t)}|=\infty$ for almost
+every $t\in\R$.
+\end{lemma}
+
+
+\begin{proof}[Proof of Theorem~\ref{cont}]
+\emph{Smooth approximation.} We have $\norm{Z_m}_2\le CA_m\lambda_m^2=Ca_m\lambda_m$. So
+$v^J\to u$ in $L^2$, uniformly in time. Each $v^J$ is continuous in time with values in $L^2$ and
+has constant energy, and the products $v^J\otimes v^J$ converge in $L^1(\R^2)$, uniformly in time.
+Hence $u$ is a weak
+solution in $C([0,\infty);L^2)$ with constant energy. All supports lie in
+$B(0,2\lambda_1)$.
+Near a point $(x,t)$ with $x\ne Y_\infty(t)$ only finitely many terms are nonzero, because the
+discs $B_m$ shrink to $Y_\infty$ uniformly in time. So $u$ is smooth there. The vorticity of
+$Z_m$ is at most $CA_m$ on a disc of radius $2\lambda_m$, and
+$\sum_mA_m\lambda_m^{2/q}=\sum_ma_m9^{-m(2/q-1)}<\infty$ for $q<2$.
+
+\emph{Continuity at the initial time.} At $t=0$ we have $e(\beta_k)=(-1)^ke(0)$. By
+Lemma~\ref{numbers} the vectors $S_n(0)$ converge to some $S_\infty$, and $b_m\to0$. By
+Lemma~\ref{shell}, $u(x,0)\to S_\infty$ as $x\to Y_\infty(0)$. With this value at $Y_\infty(0)$ the
+field $u_0$ is continuous. On $B_{J+1}$ both $u_0$ and $v^J(0)$ differ from $S_\infty$ by at most
+$3b_J+\sup_{n\ge J-1}|S_n(0)-S_\infty|$, since $b_m\le\frac65a_m\le\frac65b_J$ for $m\ge J$.
+Outside $B_{J+1}$ they agree. So $v^J(0)\to u_0$ uniformly.
+
+\emph{Unboundedness.} By Lemma~\ref{numbers}, $\sum_kb_k^2\ge\sum_k\frac1k=\infty$ and $\Gamma_{k+1}\ge6\Gamma_k$. By Lemma~\ref{lac},
+$\sup_n|S_n(t)|=\infty$ for almost every $t>0$. The set $B_m\setminus B_{m+1}$ contains the disc
+$D_m=B(Y_m,\frac12\lambda_m)$, because $|Y_{m+1}-Y_m|=\lambda_m$ and $2\lambda_{m+1}=\frac29\lambda_m$.
+These discs shrink to $Y_\infty(t)$. By Lemma~\ref{shell}, $u(t)$ is essentially unbounded in every
+neighbourhood of $Y_\infty(t)$ for these $t$. By the formula in its proof with $y=0$ we have
+$v^J(Y_m(t),t)=S_{m-1}(t)$ for $m\le J$. So $\norm{v^J(t)}_\infty\ge\max_{m\le J}|S_{m-1}(t)|$ tends to
+infinity as $J\to\infty$ for the same $t$.
+\end{proof}
+
+\paragraph{Stability and generic data.} We write $\mathcal S$ for the set of divergence-free fields in $C_c^\infty(\R^2)$. For $\psi\in\mathcal S$ let $v_\psi$ be the smooth Euler solution with
+data $\psi$, and let $G_\psi(t)=\int_0^t\norm{\nabla v_\psi(s)}_\infty\,ds$. Because the vorticity of $v_\psi$ has compact support and mean zero, $v_\psi$ has a stream function that is
+$O(|x|^{-1})$, and $v_\psi$ and $\nabla v_\psi$ tend to zero as $|x|\to\infty$, uniformly on bounded time intervals.
+
+The maximum norm is lower semicontinuous with respect to weak convergence in $L^2$. For data in $X$ the mild solution of the Navier--Stokes equations is also the solution of finite energy.
+
+\begin{lemma}\label{stab}
+Let $\psi\in\mathcal S$ and $t\ge0$.
+\begin{enumerate}
+\item If $w$ is an admissible weak solution of the Euler equations, then
+\[
+ \norm{w(t)-v_\psi(t)}_2\le e^{G_\psi(t)}\norm{w(0)-\psi}_2 .
+\]
+\item If $u^\nu$ is the solution of the Navier--Stokes equations with viscosity $\nu>0$ and data $u_0\in X$, then
+\[
+ \norm{u^\nu(t)-v_\psi(t)}_2^2\le e^{2G_\psi(t)}\Big(\norm{u_0-\psi}_2^2+\frac\nu2\int_0^t\norm{\nabla v_\psi(s)}_2^2\,ds\Big).
+\]
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+This is the relative energy estimate of \cite{BDS}. Let $w$ be as in (1) with $\nu=0$, or let $w=u^\nu$. In both cases
+\[
+ \norm{w(t)}_2^2+2\nu\int_0^t\norm{\nabla w}_2^2\,ds\le\norm{w(0)}_2^2 .
+\]
+Write $v=v_\psi$ and $h=w-v$. We may use $v$ as a test function. Indeed, let $\phi$ be its stream function. It is $O(|x|^{-1})$, and so is $\partial_t\phi$, because
+$\partial_t\omega=-\dv(v\omega)$. Hence the fields $\nabla^\perp(\chi(x/R)\phi)$ with a cutoff function $\chi$ converge to $v$ as $R\to\infty$ in $L^2$, uniformly on bounded time intervals. The same holds for their time derivatives, and their gradients converge in $L^2$ and in $L^\infty$. Since $w$ is weakly continuous,
+we obtain
+\[
+ \int w\cdot v\,dx\,\Big|_0^t=\int_0^t\!\!\int\big(w\cdot\partial_tv+w\cdot(w\cdot\nabla)v-\nu\nabla w:\nabla v\big)\,dx\,ds .
+\]
+We insert $\partial_tv=-(v\cdot\nabla)v-\nabla p$. The pressure drops out, because $w$ is divergence free. Moreover
+\[
+ \int w\cdot(h\cdot\nabla)v\,dx=\int h\cdot(h\cdot\nabla)v\,dx ,
+\]
+since $v\cdot(h\cdot\nabla)v=h\cdot\nabla\frac12|v|^2$ has integral zero. The energy of $v$ is constant. We expand $\norm h_2^2$ and get
+\[
+ \norm{h(t)}_2^2\le\norm{h(0)}_2^2+2\int_0^t\Big(\norm{\nabla v}_\infty\norm h_2^2-\nu\norm{\nabla w}_2^2+\nu\norm{\nabla w}_2\norm{\nabla v}_2\Big)ds .
+\]
+The last two terms are together at most $\frac\nu4\norm{\nabla v}_2^2$, and Gronwall's inequality gives both parts.
+\end{proof}
+
+The estimate also gives uniqueness, provided that smooth flows approximate the data faster than the exponential factor grows. We achieve this by placing infinitely many flows from Lemma~\ref{every} next to each other, each much smaller than the one before.
+
+\begin{proposition}\label{explicit}
+There is a continuous, compactly supported, divergence-free field $u_0$ on $\R^2$, smooth except at the origin, with the properties \textup{(1)}, \textup{(2)} and \textup{(3)} of Theorem~\ref{typical}. Its admissible solution $u$ is smooth on $\{(x,t):x\ne0\}$, and for every $t>0$ it is essentially unbounded in every neighbourhood of the origin.
+\end{proposition}
+\begin{proof}
+Let $q_m$, $m\ge1$, be flows from Lemma~\ref{every} for numbers $\eps_m\in(0,1)$, let $L_m\ge1$ be an upper bound for $|\nabla q_m|$, and let $\Lambda_N=\max_{m\le N}L_m$. We choose these numbers one after the other such that
+\begin{equation}\label{fast}
+ \eps_m\le2^{-m-2},\qquad \eps_{m+1}\le\min\{\eps_m,e^{-m\Lambda_m}\} .
+\end{equation}
+Let $x_m=2^{-m}e_1$ with $e_1=(1,0)$. The discs $B(x_m,\eps_m)$ are disjoint and do not contain the origin. Put
+\[
+ v^N(x,t)=\sum_{m\le N}q_m(x-x_m,t),\qquad u(x,t)=\sum_{m\ge1}q_m(x-x_m,t),\qquad u_0=u(\cdot,0).
+\]
+Each $v^N$ is a smooth Euler solution with $|\nabla v^N|\le\Lambda_N$. On the $m$-th disc $|u_0|\le\eps_m$, so $u_0$ is continuous. The energy of $q_m$ is constant and at most $\frac\pi2\eps_m^4$. Hence $v^N\to u$ in $L^2$, uniformly in time, and as in the proof of Theorem~\ref{cont} we see that $u$ is a weak solution with constant energy. It is smooth
+for $x\ne0$, because near such a point only finitely many terms are nonzero. Let $t>0$. For all large $m$ we have $\eps_m\le t\le\eps_m^{-1}$, and so the speed at time $t$ reaches $\eps_m^{-1}$ in the $m$-th disc. This proves (2) and the last statement.
+
+By \eqref{fast},
+\[
+ \norm{u_0-v^N(0)}_2\le\sum_{m>N}\sqrt\pi\,\eps_m^2\le C\eps_{N+1}\le Ce^{-N\Lambda_N}.
+\]
+Let $w$ be an admissible weak solution with data $u_0$. Lemma~\ref{stab}(1) with $\psi=v^N(0)$ yields
+\[
+ \norm{w(t)-v^N(t)}_2\le Ce^{(t-N)\Lambda_N},
+\]
+and this tends to zero as $N\to\infty$. As $v^N(t)\to u(t)$, we conclude that $w=u$. This is (1). In the same way
+Lemma~\ref{stab}(2) gives
+\[
+ \limsup_{\nu\to0}\norm{u^\nu(t)-v^N(t)}_2\le Ce^{(t-N)\Lambda_N}
+\]
+for each $N$, so $u^\nu(t)\to u(t)$ in $L^2$ for every $t>0$. If $\norm{u^\nu(t)}_\infty$ stayed bounded along a sequence $\nu_k\to0$, then $u(t)$ would be bounded, contradicting (2). This is (3).
+\end{proof}
+
+For Theorem~\ref{typical} we define open sets of data whose solutions have a large speed, in such a way that data in all of these sets have the properties (1) to (3). The sets are dense, because to any given smooth flow we can add a flow from Lemma~\ref{every} very far away, where the given flow is almost at rest.
+
+\begin{proof}[Proof of Theorem~\ref{typical}]
+\emph{Open sets.} For $n\ge1$ let $\mathcal D_n$ be the set of all $\psi\in\mathcal S$ with
+$\norm{v_\psi(t)}_\infty>2n$ for all $t\in[\frac1n,n]$.
+
+Let $\psi\in\mathcal S$, and let $M_\psi\ge1$ be an upper bound for $|\nabla v_\psi|$ on $\R^2\times[0,n]$. If $|v_\psi(x,t)|>2n$ and $t\le n$, then $|v_\psi(t)|>\frac32n$ on the disc of radius $n/(2M_\psi)$ about $x$. A field that is bounded by $n$ on this disc has at least the distance
+$\frac n2\sqrt\pi\,\frac n{2M_\psi}>\frac{n^2}{4M_\psi}$ from $v_\psi(t)$ in $L^2$. Put
+\[
+ r_n(\psi)=e^{-G_\psi(n)}\min\Big\{2^{-n},\frac{n^2}{4M_\psi}\Big\},
+\]
+and let $w$ be an admissible weak solution with $\norm{w(0)-\psi}_X<r_n(\psi)$. By Lemma~\ref{stab}(1),
+\begin{equation}\label{near}
+ \norm{w(t)-v_\psi(t)}_2<\min\Big\{2^{-n},\frac{n^2}{4M_\psi}\Big\}\qquad(0\le t\le n).
+\end{equation}
+If $\psi\in\mathcal D_n$, it follows that $\norm{w(t)}_\infty>n$ for all $t\in[\frac1n,n]$.
+
+Let $\mathcal P_n$ be the union of the open balls in $X$ with centres $\psi\in\mathcal D_n$ and radii $r_n(\psi)$. We show first that every $u_0$ in the intersection $\mathcal G$ of all these sets has the three properties. Choose
+$\psi_n\in\mathcal D_n$ with $\norm{u_0-\psi_n}_X<r_n(\psi_n)\le2^{-n}$. Fix $n$. Since $\psi_k\to u_0$ in $X$, we have $\norm{\psi_k-\psi_n}_X<r_n(\psi_n)$ for all large $k$, and \eqref{near} shows that
+$\norm{v_{\psi_k}(t)-v_{\psi_n}(t)}_2<2^{-n}$ for $t\le n$; hence the solutions $v_{\psi_k}$ converge in $L^2$, uniformly on bounded time intervals. The limit $u$ is a weak solution
+with data $u_0$ and constant energy. By \eqref{near} every admissible weak solution with data $u_0$ is the limit of the same sequence, which proves (1). For every $t>0$ and all $n\ge\max\{t,t^{-1}\}$ we have $\norm{u(t)}_\infty>n$, which proves (2). For $t\le n$ Lemma~\ref{stab}(2) gives
+$\limsup_{\nu\to0}\norm{u^\nu(t)-v_{\psi_n}(t)}_2\le2^{-n}$; thus $u^\nu(t)\to u(t)$ in $L^2$ for every $t$, and (3) follows from (2) as in the proof of Proposition~\ref{explicit}.
+
+\emph{Density of $\mathcal S$.} Given $u_0\in X$, a mollification gives a smooth field near $u_0$. If $\nabla^\perp\phi$ is this field, we replace it by $\nabla^\perp\big(\chi(x/R)(\phi-c_R)\big)$ with a cutoff function $\chi$ and the mean
+$c_R$ of $\phi$ over the ring where $\nabla\chi(x/R)\ne0$. The error tends to zero in $X$ as $R\to\infty$, by Poincar\'e's inequality on the ring. It remains to approximate a given $\varphi\in\mathcal S$ in $X$ by elements of $\mathcal D_n$. Let $\eps\in(0,1)$.
+
+\emph{Density of $\mathcal D_n$.} Let $q$ be a flow from Lemma~\ref{every} for a number below $\min\{\frac\eps4,\frac1{3n}\}$. Then $\norm{q(0)}_X<\eps$, and $\norm{q(t)}_\infty>3n$ for all $t\in[\frac1n,n]$.
+For $D>0$ let $q_D(x,t)=q(x-De_1,t)$, let $\psi_D=\varphi+q_D(0)$ and $y_D=v_\varphi+q_D$. Up to a gradient, $y_D$ solves the Euler equations with the error
+\[
+ (v_\varphi\cdot\nabla)q_D+(q_D\cdot\nabla)v_\varphi .
+\]
+This error is supported in $B(De_1,1)$, and it tends to zero in $L^2$ as $D\to\infty$, uniformly for $t\le n$. Since the gradient of $y_D$ is bounded independently of $D$, the
+energy estimate for $v_{\psi_D}-y_D$ shows that
+\[
+ \sup_{0\le t\le n}\norm{v_{\psi_D}(t)-y_D(t)}_2\to0\qquad(D\to\infty).
+\]
+For large $D$ and every $t\in[\frac1n,n]$ we have $|y_D(t)|>\frac52n$ on a disc whose radius depends only on $q$ and $n$. For large $D$ this is not compatible with $\norm{v_{\psi_D}(t)}_\infty\le2n$. Hence $\psi_D\in\mathcal D_n$.
+\end{proof}
+
+
+\paragraph{Every disc.} Theorem~\ref{place} needs vortices that stay fast near a given place for a long time, although the surrounding flow is not a rigid rotation. We let particles of the given flow carry them. A small vortex that turns very fast averages out the surrounding strain and stays nearly circular, while the particles around it turn at rates that
+depend on the distance from its centre. After a short time there are such particles in every direction.
+
+Let $A>0$, $d>0$ and $0<r<\min\{1,\frac d4\}$. Let $g_r$ be a radial mollification of the indicator function of $B(0,r)$ on the scale $r^3$, and let $g_*\ge0$ be a smooth radial function with integral one and support in $\{\frac d2<|x|<d\}$. Let $\zeta_r$ be the radial swirl with
+\begin{equation}\label{zeta}
+ \curl\zeta_r=\frac{2A}r\,g_r-2\pi Ar\,g_* .
+\end{equation}
+Since the total vorticity is zero, $\zeta_r\in\mathcal S$ is supported in $B(0,d)$. Moreover $|\zeta_r(x)|\le A\min\{\frac{|x|}r,\frac r{|x|}\}$, with $\zeta_r(x)=Ar|x|^{-2}x^\perp$ for $2r\le|x|\le\frac d2$. In particular $|\zeta_r|\le A$, and $\norm{\zeta_r}_2\to0$ as $r\to0$.
+
+\begin{proposition}\label{insert}
+Let $\psi\in\mathcal S$, let $p_1,\dots,p_m$ be distinct points, and let $d>0$ be such that the discs $B(p_i,d)$ are disjoint and $\curl\psi=0$ on them. Let $y_i$ be the trajectory of $v_\psi$ with $y_i(0)=p_i$. Let $A>0$ and $0<a<b$, and let $e_1,\dots,e_m$ be unit vectors. For $r>0$ let $v^r$ be the smooth Euler solution with data
+$\psi+\sum_i\zeta_r(\cdot-p_i)$. There is a constant $C$ such that for all sufficiently small $r$, all $i$, all $t\in[a,b]$ and all unit vectors $e$ there is a number $\sigma\in[5r,6r]$ for which the trajectory $x$ of $v^r$ with $x(0)=p_i+\sigma e_i$ satisfies
+\[
+ |x(t)-y_i(t)|\le Cr\qquad\text{and}\qquad e\cdot v^r(x(t),t)\ge e\cdot v_\psi(y_i(t),t)+\tfrac A7 .
+\]
+\end{proposition}
+We prove this in Appendix~\ref{app:insert}. At the distance $\sigma\le6r$ the new vortex has the speed $\frac{Ar}\sigma\ge\frac A6$, so the gain $\frac A7$ leaves room for errors. What matters is that this gain does not depend on $\psi$. The gradient of the flow becomes much larger in each step, and still we can repeat the step as often as we like, each time with much smaller
+vortices on suitable particles near those of the step before. Nor do the initial speeds have to add up: the vectors $e_i$ are free, and we always start from particles at which the new velocity points against the change made so far.
+
+\begin{proof}[Proof of Theorem~\ref{place}]
+Let $B_1,B_2,\dots$ be the open discs with rational centres and radii. For $n\ge2$ and $k\ge1$ let $\mathcal D_{n,k}$ be the set of all $\psi\in\mathcal S$ with $\sup_{B_k}|v_\psi(t)|>2n$ for all $t\in[\frac1n,n]$.
+
+\emph{Open sets.} Let $\psi\in\mathcal D_{n,k}$. By continuity and compactness there are finitely many discs of a common radius in $B_k$ such that for every $t\in[\frac1n,n]$ we have $|v_\psi(t)|>\frac32n$ on one of them. As in the proof of Theorem~\ref{typical} there is a number $r_{n,k}(\psi)>0$ such that every admissible weak solution $w$ with
+$\norm{w(0)-\psi}_X<r_{n,k}(\psi)$ satisfies $\norm{w(t)}_{L^\infty(B_k)}>n$ for all $t\in[\frac1n,n]$. Let $\mathcal P_{n,k}$ be the union of the open balls in $X$ with centres $\psi\in\mathcal D_{n,k}$ and radii $r_{n,k}(\psi)$, and let $\mathcal G'$ be the intersection of $\mathcal G$ with all sets $\mathcal P_{n,k}$. For $u_0\in\mathcal G'$, every $t>0$ and every disc $B$ the solution
+$u(t)$ is essentially unbounded on $B$, because $B$ contains some $B_k$. Since $u^\nu(t)\to u(t)$ in $L^2$, it follows that $\norm{u^\nu(t)}_{L^\infty(B)}\to\infty$ as $\nu\to0$.
+
+\emph{Density.} We show that $\mathcal D_{n,k}$ is dense in $X$. Since $\mathcal S$ is dense, it suffices to approximate a given $\varphi\in\mathcal S$. Let $\eps>0$, and put $B=B_k$, $A=\frac\eps8$, $a=\frac1n$ and $b=n$. At every time in $[a,b]$ we follow a particle that is in $B$ at this time and moves to the right faster than a number $L$, and in each step we raise $L$ by $\frac A7$. More precisely, for a real number $L$ we say that $\psi\in\mathcal S$ has the property $(H_L)$ if $|\psi-\varphi|<2A$ on $\R^2$ and if there are finitely many distinct points $p$ and compact sets $J_p\subset[a,b]$ that cover $[a,b]$ with the following properties:
+\begin{enumerate}[label=(\roman*)]
+\item $\curl\psi=0$ near $p$, and $|\psi(p)-\varphi(p)|<A$;
+\item the trajectory $y_p$ of $v_\psi$ with $y_p(0)=p$ satisfies $y_p(t)\in B$ and $e_1\cdot v_\psi(y_p(t),t)>L$ for all $t\in J_p$, where $e_1=(1,0)$.
+\end{enumerate}
+
+\emph{Start.} We show that some $\psi_0\in\mathcal S$ with $\norm{\psi_0-\varphi}_2<\frac\eps4$ has the property $(H_L)$ for some $L$. For each $t\in[a,b]$ consider the trajectory of $v_\varphi$ that is at the centre of $B$ at the time $t$. By compactness we find finitely many distinct points $p$ and compact sets $J_p\subset[a,b]$ covering $[a,b]$ such that the trajectory from $p$ lies in $B$ for $t\in J_p$.
+For small $\delta$ let $\gamma_p$ be the solution of $\Delta\gamma_p=\curl\varphi$ on $B(p,2\delta)$ with $\gamma_p=0$ on the boundary, and let $\chi$ be a cutoff function that is one on $B(0,\frac12)$ and zero outside $B(0,1)$. Put
+\[
+ \psi_0=\varphi-\sum_p\nabla^\perp\big(\chi((x-p)/\delta)\gamma_p\big) .
+\]
+Then $\curl\psi_0=0$ on the discs $B(p,\frac\delta2)$, and since $|\gamma_p|\le C\delta^2$ and $|\nabla\gamma_p|\le C\delta$, the difference $\psi_0-\varphi$ is at most $C\delta$. The vorticity of $\psi_0$ is bounded independently of $\delta$. By Lemma~\ref{stab}(1) and the inequality
+$\norm w_\infty\le C\norm w_2^{1/2}\norm{\curl w}_\infty^{1/2}$ the solutions $v_{\psi_0}$ converge to $v_\varphi$ uniformly on $[0,b]$ as $\delta\to0$, and so do the trajectories. For small $\delta$ the claim follows.
+
+\emph{Step.} Let $\psi$ have the property $(H_L)$, and let $\eta>0$. We show that some $\psi'\in\mathcal S$ with $\norm{\psi'-\psi}_2<\eta$ has the property $(H_{L+A/7})$. Choose $d>0$ such that the discs $B(p,d)$ are disjoint, $\curl\psi=0$ and $|\psi-\varphi|<A$ on them. For each $p$ let $D_p=\psi(p)-\varphi(p)$. We choose the unit vector $e_p$ such that $e_p^\perp=-D_p/|D_p|$ if $D_p\ne0$, and
+arbitrarily otherwise. Let $\psi'=\psi+\sum_p\zeta_r(\cdot-p)$ with a small $r$. On the discs $B(p,d)$ we have $|\psi'-\varphi|<A+A$, and outside them $\psi'=\psi$. At the points $p'=p+\sigma e_p$ with $5r\le\sigma\le6r$ the vorticity of $\psi'$ vanishes locally, and
+\[
+ \psi'(p')-\varphi(p')=D_p+\frac{Ar}\sigma e_p^\perp+O(r) .
+\]
+The length of this vector is $\big||D_p|-\frac{Ar}\sigma\big|+O(r)$ and hence less than $A$ for small $r$. So these points satisfy (i). We apply Proposition~\ref{insert} with $e=e_1$. The numbers $\frac A7+e_1\cdot v_\psi(y_p(t),t)$ are larger than $L+\frac A7$ on $J_p$, and the distance of $y_p(t)$ from the boundary of $B$ is bounded below on $J_p$. So for small $r$ and every $t\in J_p$ one of the points $p'$ satisfies the
+inequalities in (ii) with $L+\frac A7$ at the time $t$, and by continuity also on a neighbourhood of $t$. Since $J_p$ is compact, finitely many of these points suffice, each with a compact set of times. This proves the claim, because $\norm{\psi'-\psi}_2\to0$ as $r\to0$.
+
+After finitely many steps we have a $\psi$ with the property $(H_L)$ for some $L>2n$. If the numbers $\eta$ are small, then $\norm{\psi-\varphi}_2<\frac\eps2$, and $\norm{\psi-\varphi}_\infty\le2A=\frac\eps4$. So $\psi\in\mathcal D_{n,k}$ and $\norm{\psi-\varphi}_X<\eps$.
+\end{proof}
+
+
+\section{Discussion}\label{sec:discussion}
+
+Our mechanism can give no more than the logarithm in Theorem~\ref{main}; remark~(1) explains why. For faster growth one seems to need a scale whose own velocity is amplified, and in our flows this does not
+happen, because the vortices keep their shape.
+
+\paragraph{Remarks.}
+(1) For the Euler solution of Section~\ref{seceuler} the growth of the maximal speed is exactly logarithmic, by \eqref{logup}. At
+time $t$ only the levels with $\ell_i\le Ct$ have turned by an angle bounded below, and
+each of them contributes a bounded velocity.
+
+(2) The mechanism changes only the phases of the vortices. For $\nu=0$ the energy of $u^J$
+is constant in time, and so are the distances between consecutive centres.
+
+(3) In Theorem~\ref{cont} the vorticity just fails to be square integrable, at every time. The discs $D_m$ are
+disjoint, and $u=S_{m-1}+\Gamma_m(x-Y_m)^\perp$ on $D_m$. So the vorticity $\omega$ equals $2\Gamma_m$
+there, and $\norm{\omega(t)}_2^2\ge\sum_m4\Gamma_m^2|D_m|=\pi\sum_mb_m^2=\infty$.
+
+(4) The curve $Y_\infty(t)=\sum_m\lambda_me(\beta_m(t))$ is of Weierstrass type. The partial sums of its formal
+derivative are the vectors $S_n(t)$, which are unbounded for almost every $t$.
+
+\paragraph{Other domains.} Since the flows in Corollary~\ref{inflation} and Theorem~\ref{cont} vanish outside a fixed disc, which we can make
+small by scaling, both results hold in every planar domain, for any boundary condition, and on the torus. As flows that do not
+depend on $x_3$ they also give solutions of finite energy on the three-dimensional torus.
+
+\paragraph{Energy in discs.} By Theorem~\ref{ulthm} the radius in \eqref{ul} must be at least of order $T$. A radius of order $T$ times the largest speed is always enough: there are universal constants $C$ and $K$ such that \eqref{ul} holds, for every solution in the sense of Section~\ref{ssgrowth} and all $T>0$, whenever
+\begin{equation}\label{radius}
+ R\ge C\,T\sup_{0\le t\le T}\norm{u(t)}_\infty .
+\end{equation}
+For the proof let $M$ be the supremum in \eqref{radius}, and let $Z(t)^2$ be the supremum over $x$ of
+$\int_{B(x,R)}|u(y,t)|^2\,dy$. As in the proof of Lemma~\ref{unique}, the pressure is at most $CMZ$ in $L^2$ on a disc of radius $2R$ once we subtract a constant, and the local energy balance, used as in \cite[Section 3.3]{Ga}, gives
+\[
+ Z(T)^2\le 7Z(0)^2+C\int_0^T\Big(\frac{\nu}{R^2}+\frac MR\Big)Z(t)^2\,dt .
+\]
+If $\nu T\le CR^2$, Gronwall's inequality yields \eqref{ul}. Otherwise $T$ is at most a small multiple of
+$\nu\norm{u_0}_\infty^{-2}$, provided that the constant in \eqref{radius} is large, and then $M\le C\norm{u_0}_\infty$ by \cite[(1.10)]{Ga}, so that \eqref{ul} holds as well.
+
+For a flow whose speed grows like $\log T$ the radius $CT\log T$ is therefore enough. The high speeds in our flows fill only a small part of
+such a disc, however, and we expect that in general they do not matter for the energy in it.
+
+\begin{conjecture}[Energy in discs]\label{conjdisc}
+There are universal constants $C$ and $K$ such that for every $\nu\ge0$ and $T>0$ every solution of \eqref{ns} in the sense of Section~\ref{ssgrowth}
+satisfies \eqref{ul} for all $R\ge C\norm{u_0}_\infty T$.
+\end{conjecture}
+
+In time $T$ a particle covers the distance $\norm{u_0}_\infty T$ at the initial maximal speed. The flows $u^J$ in \eqref{uJ} have
+the property in the conjecture, by the bounds in the proof of Proposition~\ref{euler}. For bounded $\omega_0$ the conjecture would improve the linear bound \eqref{upper}, by the argument in
+\cite[Section 3.4]{Ga}, to
+\[
+ \norm{u(t)}_\infty\le C\norm{u_0}_\infty\big(1+\norm{\omega_0}_\infty t\big)^{1/2} .
+\]
+
+\begin{question}[Rate of growth]\label{qrate}
+How fast can $\norm{u(t)}_\infty$ grow as $t\to\infty$ when $u_0$ and $\omega_0$ are bounded?
+\end{question}
+
+We know that the answer lies between $\log t$ and $t$, and under the conjecture it is at most of order $\sqrt t$. The proof of
+Theorem~\ref{ulthm} gives more than its statement when we let $J$ grow with $T$: there is a universal $c>0$ such that for each $\nu\ge0$ and each large $T$ a single flow satisfies
+\[
+ \sup_x\frac1{\pi R^2}\int_{B(x,R)}|u(y,T)|^2\,dy\ge c\log^2(2+T/R)\norm{u_0}_\infty^2\qquad\text{for all }1\le R\le T.
+\]
+For $R$ of order $T$ this bound comes from the outermost vortex alone. For $\nu>0$ the time $T_J$ is of order $(T/\nu)^{1/3}$, but its logarithm is still comparable to $\log T$. If all flows obeyed a bound of the same form
+from above, then $\log t$ would be the true rate.
+
+\begin{question}[Square integrable vorticity]\label{qltwo}
+Let $u_0$ be continuous with compact support, and let $\omega_0\in L^2(\R^2)$. Can a weak solution that is a limit of smooth solutions, as in
+Theorem~\ref{cont}, be unbounded on a set of times of positive measure?
+\end{question}
+
+We cannot decide this with the construction of Section~\ref{seczero}. The vorticity becomes square integrable if we replace $a_m=m^{-1/2}$ in \eqref{par} by $a_m=m^{-s}$ with $\frac12<s\le1$, but this makes $\sum_mb_m^2$ finite, too. By a theorem of Kac \cite{K} the lacunary series then
+converges for almost every $t$, and by Lemma~\ref{shell} the velocity is continuous at these times.
+
+Single times are a different matter. Given positive times $t_1,t_2,\dots$, we place small copies $\kappa_ku^{J_k}(\mu_kx,\kappa_k\mu_kt)$ next to each other as in Proposition~\ref{explicit}, now with $\kappa_k=J_k^{-3/4}$ and with $\mu_k$ such that $\kappa_k\mu_kt_k$ is an odd multiple of $T_{J_k}$.
+The data of the $k$-th copy are at most $4\kappa_k$, its vorticity is at most $C\kappa_kJ_k^{1/2}=CJ_k^{-1/4}$ in $L^2$, and at the time $t_k$ its speed is at least $\kappa_kJ_k=J_k^{1/4}$. Let $J_k$ grow fast, and let every time occur infinitely often in the list. Then $u_0$ is continuous, $\omega_0$ lies in $L^2(\R^2)$, and the velocity is
+unbounded at each of the given times. They may even be dense in $(0,\infty)$. In that case the velocity is unbounded on a dense $G_\delta$ set of times, hence on an uncountable one, because the maximum norm is lower semicontinuous. We do not know whether such a set can have positive measure.
+
+\appendix
+\section{Uniqueness for the Euler equations}\label{app:unique}
+
+\begin{proof}[Proof of Lemma~\ref{unique}]
+Let $d=v-u$ and $D(t)^2=\sup_z\int_{B(z,1)}|d(x,t)|^2dx$. Then
+$d_t+(v\cdot\nabla)d+(d\cdot\nabla)u=-\nabla q$ with
+$q=\sum R_iR_j(v_iv_j-u_iu_j)$. The argument of $R_iR_j$ is at most $C|d|$. Split it into
+the part in $B(z,4)$ and the rest. The first part contributes at most $CD$ to $q$ in
+$L^2$. The kernel of $R_iR_j$ has a gradient of size $|x|^{-3}$. So, after subtraction of its value at $z$,
+which depends on $z$ and $t$ only, the second part is at most
+$C\int_{|y-z|\ge4}|y-z|^{-3}|d(y)|\,dy$ on $B(z,2)$. The ring $2^k\le|y-z|<2^{k+1}$ is covered by $C4^k$ discs of
+radius one, so this is at most $C\sum_{k\ge2}2^{-3k}4^kD\le CD$. So $\inf_b\norm{q-b}_{L^2(B(z,2))}\le CD$. Multiply the
+equation by $\varphi^2d$, where $\varphi$ is a cutoff function, equal to one on $B(z,1)$ and
+supported in $B(z,2)$. This is justified, because the first derivatives of $v$ in $x$ and $t$
+are bounded in $L^s$ on discs of radius one for $1<s<\infty$, uniformly in time. For
+$\nabla v$ this follows from the bounds on $v$ and its vorticity. For the pressure split
+$v\otimes v$ by a smooth cutoff. The near part has a gradient in $L^s$, which the Riesz
+transforms preserve, and the kernel of the far part has an integrable gradient. The equation
+then gives $v_t$. We obtain $\frac{d}{dt}\int\varphi^2|d|^2\le CD^2$ with $C$ independent of
+$z$. We integrate this in time first and then take the supremum over $z$. Hence $D(t)^2\le C\int_0^tD^2$ and $D=0$.
+\end{proof}
+
+\section{Estimates for positive viscosity}\label{app:visc}
+
+\begin{proof}[Proof of Proposition~\ref{visc}]
+Since $u^J(0)$ is smooth with compact support, the mild solution $u^{J,\nu}$ is also the solution of finite energy.
+Let $T=T_J+1$, so $\nu T\le1$ for large $J$. Let $V_j^\nu(\cdot,t)=e^{\nu t\Delta}V_j$.
+It has the form $f_j(|y|,t)y^\perp$. Put
+$u^a=\sum_jV_j^\nu(x-X_j(t),t)$ with the same centres \eqref{X}.
+
+\emph{Residual.} Let $E_j=V_j^\nu-\ell_j^{-1}y^\perp$, a smooth field on $\R^2$. The
+rotation $\ell_j^{-1}y^\perp$ is harmonic, so the heat kernel gives for $0\le t\le T$
+\begin{equation}\label{tails}
+\begin{aligned}
+ |E_j|+|\nabla E_j|&\le Ce^{-c\ell_j^2/(\nu T)}&&(|y|\le\tfrac75\ell_j),\\
+ |V_j^\nu|+|\nabla V_j^\nu|&\le Ce^{-c|y|^2/(\nu T)}&&(|y|\ge\tfrac{11}5\ell_j).
+\end{aligned}
+\end{equation}
+Here $c$ and $C$ do not depend on $j$, $J$ or $\nu$.
+By \eqref{X}, $X_i'=\sum_{j>i}\ell_j^{-1}(X_i-X_j)^\perp$. Since $V_i^\nu$ is of the
+form $f(|y|,t)y^\perp$, we have $(y^\perp\cdot\nabla)V_i^\nu=(V_i^\nu)^\perp$. So the
+rigid rotations of the levels $j>i$ and the motion of the centre $X_i$ contribute
+$2\sum_{j>i}\ell_j^{-1}(V_i^\nu)^\perp$, a gradient on the whole plane. The
+self-interactions are gradients as well. So $u^a$ solves \eqref{ns} up to a gradient
+and the error
+\[
+ \mathcal R=\sum_{i<j}\big[(E_j\cdot\nabla)V_i^\nu+(V_i^\nu\cdot\nabla)E_j\big],
+\]
+with $E_j$ evaluated at $x-X_j$ and $V_i^\nu$ at $x-X_i$. If
+$|x-X_j|\le\frac75\ell_j$ the first line of \eqref{tails} applies to $E_j$. If
+$|x-X_j|\ge\frac75\ell_j$ then for $i<j$ we have
+$|X_i-X_j|\le\frac98\ell_j$, so
+$|x-X_i|\ge\frac{11}{40}\ell_j\ge\frac{11}5\ell_i$, and the second line applies to
+$V_i^\nu$, while $|E_j|+|\nabla E_j|\le C(1+|x-X_i|)$. So the $L^2$ norm of each term with
+$i<j$ is at most $C\ell_je^{-c\ell_j^2/(\nu T)}$, with a smaller $c$. As $\ell_j\ge1$ and
+$J$, $\ell_J\le CT$, summation gives $\norm{\mathcal R}_2\le CT^Ce^{-c/(\nu T)}$.
+
+\emph{Error.} Let $w=u^{J,\nu}-u^a$. Then $w(0)=0$ and
+$\frac{d}{dt}\norm w_2\le\norm{\nabla u^a}_\infty\norm w_2+\norm{\mathcal R}_2$ almost
+everywhere, with $\norm{\nabla u^a}_\infty\le\sum_jC\ell_j^{-1}\le C_0$. As
+$\nu T\le2\delta/T$ for large $J$,
+\[
+ \norm{w(t)}_2\le CT^Ce^{C_0T-cT/(2\delta)}\le e^{-T}
+\]
+if $\delta$ is so small that $c/(2\delta)>C_0+2$ and $J$ is large. The vorticities of $u^{J,\nu}$ and $u^a$ are
+bounded in $L^4$ by $\sum_j\norm{\curl V_j}_4\le C\sum_j\ell_j^{-1/2}\le C$, because neither
+the vorticity equation nor the heat equation increases this norm. So
+$\norm{\nabla w}_4\le C$ and
+\begin{equation}\label{close}
+ \norm w_\infty\le C\norm w_2^{1/3}\norm{\nabla w}_4^{2/3}\le Ce^{-T/3} .
+\end{equation}
+Finally $|X_0-X_j|\le\frac98\ell_j<\frac75\ell_j$, so by \eqref{tails} the value
+$u^a(X_0,t)$ differs from \eqref{center} by an exponentially small amount.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{local}]
+On $[0,T]$ both solutions are bounded by a constant $M(T)$, for instance by
+\cite[(1.13)]{Ga}. Let $d=u-v$ and $m(t)=\sup_x(1+|x-a|)^{-1/2}|d(x,t)|$. The kernel of
+$e^{t\Delta}\mathbb P\dv$ is bounded by $C(|z|+\sqrt t)^{-3}$. Moreover
+$(1+|y-a|)^{1/2}\le(1+|x-a|)^{1/2}(1+|x-y|)^{1/2}$ and
+$\int(|z|+\sqrt t)^{-3}(1+|z|^{1/2})\,dz\le C(t^{-1/2}+t^{-1/4})$. So
+\[
+ m(t)\le C(T)\Big(m(0)+M(T)\int_0^t(t-s)^{-1/2}m(s)\,ds\Big).
+\]
+Insert this inequality into itself once. Since
+$\int_s^t(t-r)^{-1/2}(r-s)^{-1/2}dr=\pi$, the new kernel is bounded, and Gronwall's
+inequality gives $m(t)\le C(T)m(0)\le8C(T)(1+R')^{-1/2}$.
+\end{proof}
+
+\section{Lacunary series with real frequencies}\label{app:lac}
+
+\begin{proof}[Proof of Lemma~\ref{lac}]
+Otherwise there are $M<\infty$ and a bounded set $E$ of positive measure on which all partial
+sums are at most $M$. Let $\widehat{1_E}(\xi)=\int_Ee^{i\xi t}\,dt$. For $n_0<n$,
+\[
+ 4M^2|E|\ge\int_E\Big|\sum_{n_0<k\le n}b_ke^{i\beta_k}\Big|^2dt
+ \ge|E|\sum_{n_0<k\le n}b_k^2
+ -\sum_{\substack{n_0<j,k\le n\\j\ne k}}b_jb_k|\widehat{1_E}(\Gamma_j-\Gamma_k)| .
+\]
+By the Cauchy--Schwarz inequality the last sum is at most $\sum_{n_0<k\le n}b_k^2$ times
+\[
+ \Big(\sum_{\substack{j,k>n_0\\j\ne k}}|\widehat{1_E}(\Gamma_j-\Gamma_k)|^2\Big)^{1/2}.
+\]
+For $j>k$ the difference $\Gamma_j-\Gamma_k$ lies in $[\frac56\Gamma_j,\Gamma_j]$. These intervals
+are disjoint for different $j$, with gaps at least $4\Gamma_1$, and for fixed $j$ the
+differences are at least $5\Gamma_1$ apart. The differences with $j<k$ are the negatives of these.
+So all differences are distinct and separated by a fixed distance. The function $\widehat{1_E}$ is square summable over separated sets, by the
+argument of Plancherel and P\'olya. Take $\chi\in C_c^\infty(\R)$ with $\chi=1$ on the bounded
+set $E$. Then $2\pi\,\widehat{1_E}=\widehat{1_E}*\widehat\chi$, so
+$|\widehat{1_E}(\xi)|^2\le C\int|\widehat{1_E}(\eta)|^2|\widehat\chi(\xi-\eta)|\,d\eta$, and the sum of
+$|\widehat\chi(\xi-\eta)|$ over a separated set of $\xi$ is bounded uniformly in $\eta$. The
+differences with $j,k>n_0$ have absolute value at least
+$\frac56\Gamma_{n_0+1}$, so the double sum tends to zero as $n_0\to\infty$. Choose $n_0$ with the
+square root at most $\frac12|E|$. Then $\sum_{n_0<k\le n}b_k^2\le8M^2$ for all $n$, a
+contradiction.
+\end{proof}
+
+\section{Small vortices in a given flow}\label{app:insert}
+
+In this appendix we prove Proposition~\ref{insert}. The constants $C$ and $c>0$ and the symbols $O(\cdot)$ do not depend on $r$, $t$, $i$ or $e$. They may depend on $\psi$, $A$, $a$, $b$, $d$ and the points $p_i$. If they depend on a further number $N$, we write $C_N$ and $O_N(\cdot)$. We choose first $N$ and then $r$, and $o(1)$ refers to the limit $r\to0$. We write $v=v_\psi$, and $\tau=r/A$ for the unit of time in which the new vortices turn. We identify $\R^2$ with the complex plane.
+
+\begin{proof}[Proof of Proposition~\ref{insert}]
+\emph{Step 1. The outer field.} Let $\omega_i$ be the part of the vorticity of $v^r$ that starts from $\frac{2A}rg_r(\cdot-p_i)$, and let $\omega_e$ be the rest, which starts from $\curl\psi$ and the rings. All parts are carried by $v^r$. The integral of $\omega_i$ is $2\pi Ar$. Let $c_i(t)$ be its centre of mass. Let $T_r\le b$ be the largest time such that $\omega_i(t)$ is supported in the closed disc $B(c_i(t),4r)$ for all $i$ and all $t\le T_r$. We work on $[0,T_r]$ and show in Step 5 that $T_r=b$ for small $r$.
+
+The particles of $v$ that start in the support of $\curl\psi$ or in the rings $\frac d2\le|x-p_i|\le d$ keep a positive distance from all $y_i$ on $[0,b]$, and so do the $y_i$ from each other. Let $4d'$ be smaller than all these distances. As long as $|c_i-y_i|\le d'$ and the particles of $\omega_e$ keep the distance $2d'$ from all $y_i$, the velocity that belongs to $\omega_i$ is $O(r)$ on the support of $\curl v$ and on that of $\omega_e$. The difference $\vartheta=\omega_e-\curl v$ satisfies
+\[
+ \partial_t\vartheta+v^r\cdot\nabla\vartheta=-(v^r-v)\cdot\nabla\curl v,\qquad\norm{\vartheta(0)}_{L^1\cap L^\infty}=O(r) .
+\]
+On the support of $\curl v$ we have $|v^r-v|\le C\norm\vartheta_{L^1\cap L^\infty}+O(r)$. Gronwall's inequality gives $\norm{\vartheta(t)}_{L^1\cap L^\infty}=O(r)$. Let $h_i$ be the velocity that belongs to $\omega_e$ and to all $\omega_j$ with $j\ne i$. Then $h_i-v=O(r)$ on $B(y_i,2d')$, and both fields are free of vorticity there. So they are
+harmonic, and the derivatives of $h_i-v$ are $O(r)$ on $B(y_i,\frac32d')$, which contains $B(c_i,4r)$ for small $r$. The field that $\omega_i$ induces on itself does not move its centre, and therefore $c_i'=h_i(c_i)+O(r^2)=v(c_i)+O(r)$. Hence $|c_i-y_i|=O(r)$, and the particles of $\omega_e$ stay at the distance $O(r)$ from those of $v$. So the assumptions made above hold on all of $[0,T_r]$ if $r$ is small.
+The derivatives $\partial_t\nabla h_i$ are bounded on $B(y_i,\frac32d')$, because $\partial_t\omega_e=-\dv(v^r\omega_e)$ and $\partial_t\omega_j=-\dv(v^r\omega_j)$ are supported at a positive distance and $v^r$ is bounded.
+
+\emph{Step 2. Scaled variables.} We fix $i$ and omit it. Let $x=c(t)+rz$ and $t=\tau s$, and let $f(z,s)=\frac r{2\pi A}\,\omega(x,t)$. Then $0\le f\le\frac1\pi$, the integral of $f$ is one, $\int zf\,dz=0$, and $f$ is supported in $B(0,4)$. At $s=0$ the function $f$ is radial, and it differs from $\frac1\pi1_{B(0,1)}$ only at distance at most $r^2$ from the unit circle. The particles satisfy
+\begin{equation}\label{zeq}
+ z'=iV(z,s)+F(z,s),\qquad V(z,s)=\int\frac{f(w,s)}{\bar z-\bar w}\,dw,\qquad F=\tau\beta(s)\bar z+O(\tau^2)\quad(|z|\le8),
+\end{equation}
+where the prime is the derivative in $s$, $|\beta|\le C$ and $|\beta'|\le C\tau$. Indeed $h$ is divergence free and free of vorticity near $c$. So the complex conjugate of $h$ is holomorphic there, and $h(c+rz)-c'=r\beta\bar z+O(r^2)$. Both parts of $F$ are divergence free. For the velocity itself we have
+\begin{equation}\label{vel}
+ v^r(x,t)=v(y(t),t)+iAV(z,s)+O(r)\qquad(|z|\le8).
+\end{equation}
+
+\emph{Step 3. The vortex stays nearly circular.} Let $f_0=\frac1\pi$ on $B(0,1)$ and $f_0=0$ elsewhere, and let
+\[
+ E(s)=\int|z|^2(f-f_0)\,dz=\int\big||z|^2-1\big|\,|f-f_0|\,dz .
+\]
+The two integrals agree, because $f$ and $f_0$ have the same integral, $f\le f_0$ on $B(0,1)$ and $f\ge f_0$ outside. Since $|f-f_0|\le\frac1\pi$ and the set where $||z|^2-1|<\kappa$ has area at most $2\pi\kappa$, we have $E\ge\kappa(\norm{f-f_0}_1-2\kappa)$ for all $\kappa\in(0,1]$. Hence
+\begin{equation}\label{l1}
+ \norm{f-f_0}_1^2\le8E .
+\end{equation}
+For $j\ge2$ let $M_j=\int z^jf\,dz$. The moments of $f_0$ vanish, and so $|M_j|\le C_jE^{1/2}$. We claim that
+\begin{equation}\label{moments}
+ M_j'=i(j-1)M_j+\delta_{j2}\,\tau\beta+O_j\big(E+\tau E^{1/2}+\tau^2\big) .
+\end{equation}
+By \eqref{zeq} and symmetry in $z$ and $w$,
+\[
+ M_j'=\frac{ij}2\iint\frac{z^{j-1}-w^{j-1}}{\bar z-\bar w}f(z)f(w)\,dz\,dw+j\int z^{j-1}Ff\,dz .
+\]
+The kernel is bounded on $B(0,4)$. We insert $f=f_0+(f-f_0)$. The part with $f_0$ twice is zero by rotational symmetry, and the part with $f-f_0$ twice is $O_j(E)$ by \eqref{l1}. For the mixed part we use the identity
+\[
+ \int\frac{z^{j-1}-w^{j-1}}{\bar z-\bar w}f_0(w)\,dw=\Big(1-\frac1j\Big)z^j\qquad(|z|\le1),
+\]
+and for $1\le|z|\le4$ the two sides differ by at most $C_j(|z|^2-1)$. So the mixed part gives $i(j-1)M_j+O_j(E)$. Finally $\int z^{j-1}\bar zf_0\,dz$ is $\frac12$ for $j=2$ and zero for $j>2$. This proves \eqref{moments}.
+
+Similarly we obtain
+\[
+ E'=2\operatorname{Re}\int\bar zz'f\,dz=2\tau\operatorname{Re}(\beta\overline{M_2})+O(\tau^2E^{1/2}) .
+\]
+The interaction gives nothing, because $\bar z/(\bar z-\bar w)$ becomes the constant $\frac12$ after symmetrization, and $\operatorname{Re}\frac i2=0$. The part of $F$ of order $\tau^2$ is divergence free, and so its product with $z$ has integral zero over $B(0,1)$. It therefore contributes only with $f-f_0$. By \eqref{moments} with $j=2$ the derivative of $\operatorname{Re}(i\beta\overline{M_2})$ is
+$\operatorname{Re}(\beta\overline{M_2})+O(E+\tau E^{1/2}+\tau^2)$, since $\operatorname{Re}(i\tau|\beta|^2)=0$. This is the decisive point: the strain deforms the vortex, but on average over a turn it does no work. Hence
+\[
+ \Big(E-2\tau\operatorname{Re}(i\beta\overline{M_2})\Big)'=O(\tau E+\tau^3) .
+\]
+The correction is at most $C\tau E^{1/2}\le\frac12E+C\tau^2$, and $E(0)=O(\tau^2)$. Since $s\le b/\tau$, Gronwall's inequality yields
+\begin{equation}\label{second}
+ E\le C\tau^2,\qquad\norm{f-f_0}_1\le C\tau,\qquad|M_j|\le C_j\tau,\qquad\int_{|z|>3/2}f\,dz\le C\tau^2 .
+\end{equation}
+
+\emph{Step 4. The motion around the vortex.} Let $z=Re^{i\theta}$ be a particle with $2\le R\le7$. For $|w|\le\frac32$ we expand $(\bar z-\bar w)^{-1}$ in powers of $\bar w/\bar z$. By \eqref{second}, for every $N\ge2$,
+\begin{equation}\label{expand}
+ V(z)=\frac1{\bar z}+\sum_{j=2}^N\frac{\overline{M_j}}{\bar z^{j+1}}+Q(z)+O\big(\tau(\tfrac34)^N\big)+O_N(\tau^2),\qquad Q(z)=\int_{|w|>3/2}\frac{f(w)}{\bar z-\bar w}\,dw .
+\end{equation}
+Since $f$ is bounded, $|Q|$ is at most a constant times the square root of the integral of $f$ over $|w|>\frac32$. So $Q=O(\tau)$, and
+\begin{equation}\label{angle}
+ V(z)=\frac1{\bar z}+O(\tau),\qquad R'=O(\tau),\qquad\theta'=\frac1{R^2}+O(\tau) .
+\end{equation}
+This alone is not enough, because over the time $b/\tau$ the distance $R$ could change by an amount that depends on the given flow. We now show that the changes average out. By \eqref{expand},
+\begin{equation}\label{radial}
+ R'=\operatorname{Re}\Big(\tau\beta R\,e^{-2i\theta}+i\sum_{j=2}^N\overline{M_j}R^{-j-1}e^{ij\theta}\Big)+\operatorname{Re}\big(ie^{-i\theta}Q\big)+O\big(\tau(\tfrac34)^N\big)+O_N(\tau^2) .
+\end{equation}
+The terms in the large brackets are of order $\tau$, but they oscillate. For $j\ge2$ let
+\[
+ \lambda_j(R)=\frac j{R^2}-(j-1)\le1-\tfrac34j\le-\tfrac12\qquad(R\ge2),
+\]
+and let $P_N(z,s)$ be the real part of
+\begin{equation}\label{pn}
+ \frac i2\,\tau\beta R^3e^{-2i\theta}+\sum_{j=2}^N\frac{\overline{M_j}}{\lambda_j(R)}\,R^{-j-1}e^{ij\theta}+\frac i2\,\frac{\tau\bar\beta}{\lambda_2(R)}\,R^{-1}e^{2i\theta} .
+\end{equation}
+We differentiate this along a particle. By \eqref{second} and \eqref{angle} we may treat $R$ and $\beta$ as constant and replace $\theta'$ by $R^{-2}$, with an error $O_N(\tau^2)$. The first term then gives $\tau\beta R\,e^{-2i\theta}$. By \eqref{moments} and \eqref{second} the derivative of $\overline{M_j}$ is $-i(j-1)\overline{M_j}+\delta_{j2}\tau\bar\beta+O_j(\tau^2)$. So the sum gives
+the sum in \eqref{radial} and the additional term $\tau\bar\beta\lambda_2^{-1}R^{-3}e^{2i\theta}$, which the last term in \eqref{pn} cancels. Hence $|P_N|\le C_N\tau$ on $2\le|z|\le7$, and along each particle
+\begin{equation}\label{primitive}
+ R'=\frac d{ds}P_N(z(s),s)+\operatorname{Re}\big(ie^{-i\theta}Q\big)+O\big(\tau(\tfrac34)^N\big)+O_N(\tau^2) .
+\end{equation}
+
+\emph{Step 5. Few particles leave the vortex.} Let $\chi$ be a smooth nondecreasing function with $\chi(R)=0$ for $R\le2$ and $\chi(R)=1$ for $R\ge\frac52$, and let $m(s)=\int\chi(|z|)f\,dz$. Then $m(0)=0$ and $m'=\int\chi'(R)R'f\,dz$. We insert \eqref{primitive}. The first term gives
+\[
+ \frac d{ds}\int\chi'(R)P_Nf\,dz-\int\chi''(R)R'P_Nf\,dz .
+\]
+By \eqref{second} the first integral is $O_N(\tau^3)$, and the second one is $O_N(\tau^4)$. The term with $Q$ gives
+\[
+ \operatorname{Re}\,\frac i2\iint_{|z|,|w|>3/2}\frac{G(z)-G(w)}{\bar z-\bar w}f(z)f(w)\,dz\,dw,\qquad G(z)=\chi'(|z|)e^{-i\theta},
+\]
+and this is $O(\tau^4)$, because $G$ is Lipschitz continuous. The remaining terms are $O(\tau^3(\frac34)^N)+O_N(\tau^4)$. We integrate over $s\le b/\tau$ and obtain $m\le C\tau^2(\frac34)^N+C_N\tau^3$ for every $N$. Hence $m=o(\tau^2)$ as $r\to0$, uniformly in $s$.
+
+Now let $3\le|z|\le7$. The particles with $|w|\ge\frac52$ contribute at most $Cm^{1/2}=o(\tau)$ to $Q(z)$, and those with $\frac32<|w|<\frac52$ at most $C\tau^2$. So $Q=o(\tau)$, and \eqref{primitive} shows that the distance $R$ of a particle changes by at most
+\[
+ 2C_N\tau+\frac b\tau\Big(o(\tau)+C\tau(\tfrac34)^N+C_N\tau^2\Big)
+\]
+while it stays in $3\le R\le7$. Since $N$ is arbitrary, this is $o(1)$. In particular, no particle that starts with $|z|\le2$ reaches $|z|=\frac72$. So the support of $f$ stays in $B(0,\frac72)$. If $T_r$ were smaller than $b$, the support would reach the circle $|z|=4$ for some $i$ at the time $T_r$. Hence $T_r=b$ for small $r$.
+
+\emph{Step 6. Every direction occurs.} For $5\le\varrho\le6$ let $z_\varrho$ be the particle that starts from $\varrho e_i$. By Step 5 its distance from $0$ is $\varrho+o(1)$ for all $s\le b/\tau$. Its angle $\theta_\varrho(s)$, chosen continuous in $s$ and $\varrho$, satisfies by \eqref{angle}
+\[
+ \theta_5(s)-\theta_6(s)\ge\Big(\frac1{25}-\frac1{36}-o(1)\Big)s-C .
+\]
+For $s\ge a/\tau$ the right side tends to infinity as $r\to0$. So for small $r$ and every $t\in[a,b]$ the numbers $\theta_\varrho(t/\tau)$, $5\le\varrho\le6$, cover an interval of length $2\pi$. For any unit vector $e$ we can therefore choose $\varrho$ such that $ie^{i\theta_\varrho}=e$ at this time. By \eqref{vel} and \eqref{angle} the velocity at this particle is
+\[
+ v(y(t),t)+\frac A{\varrho+o(1)}\,e+O(r) ,
+\]
+and its distance from $y(t)$ is $O(r)$. Since $\varrho\le6$, the proposition follows with $\sigma=\varrho r$.
+\end{proof}
+
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+
+\begin{thebibliography}{99}
+\bibitem{AKLN} D.~M.~Ambrose, J.~P.~Kelliher, M.~C.~Lopes Filho and H.~J.~Nussenzveig Lopes, \emph{Serfati solutions to the 2D Euler
+equations on exterior domains}, J. Differential Equations \textbf{259} (2015), 4509--4560,
+\href{https://arxiv.org/abs/1401.2655}{arXiv:1401.2655}
+\bibitem{BE} G.~Boffetta and R.~E.~Ecke, \emph{Two-dimensional turbulence}, Annu. Rev. Fluid Mech. \textbf{44} (2012), 427--451.
+\bibitem{BL} J.~Bourgain and D.~Li, \emph{Strong illposedness of the incompressible Euler
+equation in integer $C^m$ spaces}, Geom. Funct. Anal. \textbf{25} (2015), 1--86,
+\href{https://arxiv.org/abs/1405.2847}{arXiv:1405.2847}
+\bibitem{BDS} Y.~Brenier, C.~De Lellis and L.~Sz\'ekelyhidi, \emph{Weak-strong uniqueness for measure-valued solutions},
+Comm. Math. Phys. \textbf{305} (2011), 351--361,
+\href{https://arxiv.org/abs/0912.1028}{arXiv:0912.1028}
+\bibitem{CK} D.~Cobb and H.~Koch, \emph{Unbounded Yudovich solutions of the Euler equations}, Arch. Ration. Mech. Anal. \textbf{250} (2026),
+\href{https://arxiv.org/abs/2410.05054}{arXiv:2410.05054}
+\bibitem{CF} N.~Crouseilles and E.~Faou, \emph{Quasi-periodic solutions of the 2D
+Euler equation}, Asymptot. Anal. \textbf{81} (2013), 31--34,
+\href{https://arxiv.org/abs/1203.3565}{arXiv:1203.3565}
+\bibitem{DS} C.~De Lellis and L.~Sz\'ekelyhidi, \emph{On admissibility criteria for weak
+solutions of the Euler equations}, Arch. Ration. Mech. Anal. \textbf{195} (2010), 225--260,
+\href{https://arxiv.org/abs/0712.3288}{arXiv:0712.3288}
+\bibitem{EM} T.~M.~Elgindi and N.~Masmoudi, \emph{$L^\infty$ ill-posedness for a class of
+equations arising in hydrodynamics}, Arch. Ration. Mech. Anal. \textbf{235} (2020), 1979--2025,
+\href{https://arxiv.org/abs/1405.2478}{arXiv:1405.2478}
+\bibitem{EPT} A.~Enciso, D.~Peralta-Salas and F.~Torres de Lizaur,
+\emph{Quasi-periodic solutions to the incompressible Euler equations in dimensions
+two and higher}, J. Differential Equations \textbf{354} (2023), 170--182,
+\href{https://arxiv.org/abs/2209.09812}{arXiv:2209.09812}
+\bibitem{G} L.~Galeati, \emph{The 2D Euler equations are well-posed for generic initial data in $L^2$},
+\href{https://arxiv.org/abs/2604.14100}{arXiv:2604.14100} (2026)
+\bibitem{Ga} Th.~Gallay, \emph{Infinite energy solutions of the two-dimensional
+Navier--Stokes equations}, Ann. Fac. Sci. Toulouse Math. \textbf{26} (2017),
+979--1027, \href{https://arxiv.org/abs/1411.5156}{arXiv:1411.5156}
+\bibitem{GS} Th.~Gallay and S.~Slijep\v{c}evi\'c, \emph{Uniform boundedness and long-time asymptotics for the two-dimensional
+Navier--Stokes equations in an infinite cylinder}, J. Math. Fluid Mech. \textbf{17} (2015), 23--46,
+\href{https://arxiv.org/abs/1402.6563}{arXiv:1402.6563}
+\bibitem{GMS} Y.~Giga, S.~Matsui and O.~Sawada, \emph{Global existence of
+two-dimensional Navier--Stokes flow with nondecaying initial velocity},
+J. Math. Fluid Mech. \textbf{3} (2001), 302--315.
+\bibitem{GXZ} M.~Guo, S.~Xiong and C.~Zhao, \emph{Lebesgue norm inflation for the
+three-dimensional Euler and Navier--Stokes equations},
+\href{https://arxiv.org/abs/2612.01622v2}{arXiv:2612.01622v2} (2026)
+\bibitem{GXZ2} M.~Guo, S.~Xiong and C.~Zhao, \emph{Instantaneous loss of global H\"older regularity for the
+two-dimensional Euler equations}, \href{https://arxiv.org/abs/2612.46522}{arXiv:2612.46522} (2026)
+\bibitem{Ha} P.~Hartman, \emph{The divergence of non-harmonic gap series}, Duke Math. J. \textbf{9} (1942), 404--405.
+\bibitem{H} E.~H\"older, \emph{\"Uber die unbeschr\"ankte Fortsetzbarkeit einer stetigen ebenen Bewegung in einer
+unbegrenzten inkompressiblen Fl\"ussigkeit}, Math. Z. \textbf{37} (1933), 727--738.
+\bibitem{K} M.~Kac, \emph{Convergence and divergence of non-harmonic gap series}, Duke Math. J. \textbf{8} (1941), 541--545.
+\bibitem{MP} C.~Marchioro and M.~Pulvirenti, \emph{Vortices and localization in Euler flows}, Comm. Math. Phys. \textbf{154} (1993), 49--61.
+\bibitem{M} F.~Mengual, \emph{Non-uniqueness of admissible solutions for the 2D Euler equation with $L^p$ vortex data},
+Comm. Math. Phys. \textbf{405} (2024), no.~9, Art.~207, \href{https://arxiv.org/abs/2304.09578}{arXiv:2304.09578}
+\bibitem{ST} O.~Sawada and Y.~Taniuchi, \emph{A remark on $L^\infty$ solutions to the 2-D
+Navier--Stokes equations}, J. Math. Fluid Mech. \textbf{9} (2007), 533--542.
+\bibitem{S} Ph.~Serfati, \emph{Solutions $C^\infty$ en temps, $n$-log Lipschitz
+born\'ees en espace et \'equation d'Euler}, C. R. Acad. Sci. Paris S\'er. I Math.
+\textbf{320} (1995), 555--558.
+\bibitem{SV} T.~C.~Sideris and L.~Vega, \emph{Stability in $L^1$ of circular vortex patches}, Proc. Amer. Math. Soc. \textbf{137} (2009), 4199--4202,
+\href{https://arxiv.org/abs/0909.4111}{arXiv:0909.4111}
+\bibitem{WP} Y.~H.~Wan and M.~Pulvirenti, \emph{Nonlinear stability of circular vortex patches}, Comm. Math. Phys. \textbf{99} (1985), 435--450.
+\bibitem{W} W.~Wolibner, \emph{Un th\'eor\`eme sur l'existence du mouvement plan d'un fluide parfait, homog\`ene,
+incompressible, pendant un temps infiniment long}, Math. Z. \textbf{37} (1933), 698--726.
+\bibitem{Z} S.~Zelik, \emph{Infinite energy solutions for damped Navier--Stokes
+equations in $\R^2$}, J. Math. Fluid Mech. \textbf{15} (2013), 717--745.
+\bibitem{Zy} A.~Zygmund, \emph{Trigonometric series}, Vol.~I, Cambridge University Press, 1959.
+\end{thebibliography}
+
+\end{document}
