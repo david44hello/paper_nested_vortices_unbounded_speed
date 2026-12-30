@@ -1,0 +1,15 @@
+paper_claim	section	kind	declaration	scope_notes
+Theorem 1.1	1.1	theorem	NestedVortices.theorem_1_1	All viscosities nu >= 0. Hypotheses: GlobalMildSolutions, LinearVelocityBound, SmoothMildSolutions, VorticityMaximumPrinciple (published theorems, used for nu > 0). The infinite energy of the data is included.
+Theorem 1.1 (Euler equations)	1.1	theorem	NestedVortices.theorem_1_1_euler	The case nu = 0, no hypotheses. Includes a smooth solution with the canonical pressure and the upper bound C log(2+t) of (4.6).
+Corollary 1.2	1.1	corollary	NestedVortices.corollary_1_2	As printed, no hypotheses.
+Theorem 1.3	1.1	theorem	NestedVortices.theorem_1_3	All viscosities nu >= 0. Hypotheses: GlobalMildSolutions, SmoothMildSolutions, VorticityMaximumPrinciple (published theorems, used for nu > 0). The vorticity bound 1/200 is stated for nu = 0, as printed.
+Theorem 1.3 (Euler equations)	1.1	theorem	NestedVortices.theorem_1_3_euler	The case nu = 0, no hypotheses.
+Theorem 1.4	1.2	theorem	NestedVortices.theorem_1_4	Parts (1), (2), (3) and the first sentence of the paragraph Smooth solutions after the theorem, no hypotheses.
+Proposition 4.2	4	proposition	NestedVortices.proposition_4_2	Parts (1), (2), (3) for every cutoff function g of Section 4, no hypotheses.
+Proposition 5.1	5	proposition	NestedVortices.proposition_5_1	Hypotheses: GlobalMildSolutions, SmoothMildSolutions, VorticityMaximumPrinciple (published theorems).
+Lemma 3.1	3	lemma	NestedVortices.nest	In the library, not compared. For the vortices A g(|x|/l) x^perp of the paper, without the printed formula for the pressure.
+Lemma 4.1	4	lemma	NestedVortices.euler_unique	In the library, not compared. For a smooth solution u with its canonical pressure, the case that the paper uses.
+Lemma 5.2	5	lemma	NestedVortices.mild_local_comparison	In the library, not compared. Hypothesis: LinearVelocityBound.
+Lemma 6.1	6	lemma	NestedVortices.limitField_shell, NestedVortices.approxField_shell	In the library, not compared.
+Lemma 6.2	6	lemma	NestedVortices.amp_le_coeff, NestedVortices.coeff_le, NestedVortices.six_mul_totalSpeed_le, NestedVortices.exists_tendsto_alternating	In the library, not compared.
+Lemma 6.3	6	lemma	NestedVortices.lacunary_unbounded	In the library, not compared.

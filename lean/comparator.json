@@ -1,0 +1,20 @@
+{
+  "challenge_module": "RegistryChallenge",
+  "solution_module": "RegistrySolution",
+  "definition_names": [],
+  "theorem_names": [
+    "NestedVortices.theorem_1_1",
+    "NestedVortices.theorem_1_1_euler",
+    "NestedVortices.corollary_1_2",
+    "NestedVortices.theorem_1_3",
+    "NestedVortices.theorem_1_3_euler",
+    "NestedVortices.theorem_1_4",
+    "NestedVortices.proposition_4_2",
+    "NestedVortices.proposition_5_1"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}
